@@ -1,0 +1,2596 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ВАТТ — сеть проката электровелосипедов</title>
+<meta name="description" content="ВАТТ — городская сеть проката электровелосипедов. Поминутная аренда и выкуп, живая карта, тарифы и туристические маршруты. Демо-сайт.">
+<meta name="theme-color" content="#10b981">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ВАТТ — сеть проката электровелосипедов">
+<meta property="og:description" content="Городская сеть электровелосипедов: аренда и выкуп, живая карта, тарифы и туристические маршруты.">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080b0a'/%3E%3Cpath d='M17 6 9 18h7l-1 8 8-11h-6l1-9Z' fill='%2310b981'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root, body.dark{
+    --bg: #080b0a;
+    --bg-alt: #0b100e;
+    --surface: #101512;
+    --surface-2: #161d19;
+    --line: #212a25;
+    --text: #eef2f0;
+    --text-dim: #97a49d;
+    --text-dimmer: #5f6d66;
+    --blue: #10b981;
+    --blue-dark: #0e9f6e;
+    --blue-soft: rgba(16,185,129,0.12);
+    --sky: #34d399;
+    --amber: #eafff6;
+    --glass: rgba(255,255,255,0.035);
+    --glass-brd: rgba(255,255,255,0.09);
+    --header-bg: rgba(8,11,10,0.72);
+    --elevated: #141b17;
+    --calc-num: #d1fae5;
+    --photo-a: #12201a; --photo-b: #0a0f0d;
+    --grid: rgba(16,185,129,0.045);
+    --map-bg: #0b110e; --map-park: #12201a; --map-water: #0e1915;
+    --map-street: #1b2a24; --map-street2: #14201b; --station-fill: #080b0a;
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 16px 40px -22px rgba(0,0,0,0.75);
+    --shadow-soft: 0 8px 24px -18px rgba(0,0,0,0.6);
+  }
+  body.light{
+    --bg: #f7f9f8;
+    --bg-alt: #eef2f0;
+    --surface: #ffffff;
+    --surface-2: #f2f6f4;
+    --line: #e5ebe8;
+    --text: #0f1a15;
+    --text-dim: #54635d;
+    --text-dimmer: #93a09a;
+    --blue: #0e9f6e;
+    --blue-dark: #0b855b;
+    --blue-soft: #e7f7f0;
+    --sky: #0e9f6e;
+    --amber: #0d9488;
+    --glass: rgba(255,255,255,0.75);
+    --glass-brd: rgba(20,40,32,0.10);
+    --header-bg: rgba(247,249,248,0.8);
+    --elevated: #ffffff;
+    --calc-num: #0b855b;
+    --photo-a: #dcf3ea; --photo-b: #f2f6f4;
+    --grid: rgba(16,185,129,0.05);
+    --map-bg: #f2f6f4; --map-park: #dcf1e6; --map-water: #e3efeb;
+    --map-street: #dde7e3; --map-street2: #cddad4; --station-fill: #ffffff;
+    --shadow: 0 12px 30px -18px rgba(20,60,45,0.22);
+    --shadow-soft: 0 8px 20px -16px rgba(20,60,45,0.2);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Manrope', sans-serif;
+    line-height:1.65;
+    overflow-x:hidden;
+    letter-spacing:-0.005em;
+    transition:background .3s ease, color .3s ease;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  main{ flex:1 0 auto; }
+  footer{ margin-top:auto; }
+  h1,h2,h3, .display{ font-family:'Sora', sans-serif; letter-spacing:-0.025em; }
+  .mono{ font-family:'JetBrains Mono', monospace; letter-spacing:-0.02em; }
+  .ic{ width:1.15em; height:1.15em; display:inline-block; vertical-align:-0.18em;
+       fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+  .ic-md{ width:19px; height:19px; }
+  .ic-lg{ width:23px; height:23px; }
+  .icon-sprite{ position:absolute; width:0; height:0; overflow:hidden; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; }
+  img{ max-width:100%; display:block; }
+
+  ::selection{ background:var(--blue); color:#fff; }
+
+  :focus-visible{
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .wrap{
+    max-width:1120px;
+    margin:0 auto;
+    padding:0 28px;
+    position:relative;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ scroll-behavior:auto !important; }
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(238,243,251,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{
+    display:flex; align-items:center; gap:18px;
+    padding:16px 28px;
+    max-width:1120px; margin:0 auto;
+    position:relative;
+  }
+  .logo{
+    display:flex; align-items:center; gap:8px;
+    font-weight:700; font-size:1.15rem; cursor:pointer;
+  }
+  .logo .bolt{
+    color:var(--blue);
+    background:var(--blue-soft);
+    width:30px; height:30px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1rem;
+  }
+  .nav-links{ display:flex; gap:6px; font-size:0.92rem; margin-left:8px; flex-wrap:wrap; }
+  .nav-links a{
+    position:relative; padding:8px 12px; border-radius:999px;
+    color:var(--text-dim); transition:.15s ease; cursor:pointer;
+  }
+  .nav-links a:hover{ color:var(--text); background:var(--surface-2); }
+  .nav-links a.active{ color:var(--blue); background:var(--blue-soft); font-weight:600; }
+  .nav-right{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+  .nav-login{
+    border:1px solid var(--line); background:var(--surface);
+    padding:9px 16px; border-radius:999px; font-weight:600; font-size:0.88rem;
+    color:var(--text); cursor:pointer; transition:.15s ease;
+    display:flex; align-items:center; gap:7px;
+  }
+  .nav-login:hover{ border-color:var(--blue); color:var(--blue); }
+  .theme-toggle{
+    width:40px; height:40px; border-radius:12px; border:1px solid var(--line);
+    background:var(--surface); color:var(--text); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:.15s ease; flex:none;
+  }
+  .theme-toggle:hover{ border-color:var(--blue); color:var(--blue); transform:rotate(-15deg); }
+  .nav-cta{
+    background:var(--blue); color:#fff;
+    padding:10px 18px; border-radius:999px;
+    font-weight:600; font-size:0.88rem;
+    white-space:nowrap; cursor:pointer; border:none;
+    box-shadow:var(--shadow-soft); transition:.15s ease;
+  }
+  .nav-cta:hover{ background:var(--blue-dark); transform:translateY(-1px); }
+  .menu-toggle{
+    display:none; background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    color:var(--text); font-size:1.2rem; width:42px; height:42px;
+    align-items:center; justify-content:center; cursor:pointer;
+  }
+  .menu-toggle:hover{ border-color:var(--blue); }
+
+  @media (max-width:900px){
+    .menu-toggle{ display:flex; order:3; }
+    .nav-links{
+      display:none; flex-direction:column; gap:2px;
+      position:absolute; top:100%; left:14px; right:14px;
+      background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm);
+      padding:10px; margin-top:8px; box-shadow:var(--shadow);
+    }
+    .nav-links.open{ display:flex; }
+    .nav-links a{ padding:12px 14px; }
+    .nav-right{ margin-left:auto; }
+    .nav-login span{ display:none; }
+  }
+
+  /* ---------- Pages ---------- */
+  .page{ display:none; }
+  .page.active{ display:block; animation:fade .35s ease; }
+  @keyframes fade{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:none; } }
+
+  section{ position:relative; padding:56px 0; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    color:var(--blue); font-size:0.8rem; font-weight:600;
+    text-transform:uppercase; letter-spacing:0.08em;
+    margin-bottom:16px;
+    background:var(--blue-soft); padding:6px 12px; border-radius:999px;
+  }
+  .section-head{ max-width:620px; margin-bottom:40px; }
+  .section-head h2{ font-size:clamp(1.7rem, 3.4vw, 2.5rem); font-weight:700; }
+  .section-head p{ color:var(--text-dim); margin-top:12px; }
+  .page-title{ font-size:clamp(2rem,5vw,3rem); font-weight:700; }
+
+  .btn-primary{
+    background:var(--blue); color:#04150e; font-weight:700; border:none;
+    padding:14px 26px; border-radius:999px; font-size:0.98rem; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+    box-shadow:var(--shadow-soft); transition:transform .15s ease, background .15s ease;
+  }
+  .btn-primary:hover{ background:var(--blue-dark); transform:translateY(-1px); }
+  .btn-ghost{
+    border:1px solid var(--line); color:var(--text); background:var(--surface);
+    padding:14px 26px; border-radius:999px; font-size:0.98rem; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px; transition:.15s ease;
+  }
+  .btn-ghost:hover{ border-color:var(--blue); color:var(--blue); }
+
+  /* ---------- Hero ---------- */
+  .hero{ padding:64px 0 40px; }
+  .hero-grid{ display:grid; grid-template-columns:1.05fr 0.95fr; gap:48px; align-items:center; }
+  @media (max-width:860px){ .hero-grid{ grid-template-columns:1fr; gap:32px; } }
+  .hero-eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    color:var(--blue); font-size:0.82rem; font-weight:600;
+    background:var(--surface); border:1px solid var(--line);
+    padding:7px 14px; border-radius:999px; box-shadow:var(--shadow-soft);
+    margin-bottom:22px;
+  }
+  .hero-eyebrow .dot{ width:8px; height:8px; border-radius:50%; background:var(--blue); box-shadow:0 0 0 4px var(--blue-soft); }
+  .hero h1{
+    font-size:clamp(2.3rem, 5.6vw, 4rem);
+    font-weight:700; line-height:1.06; max-width:640px;
+  }
+  .hero h1 span{ color:var(--blue); }
+  .hero p{ color:var(--text-dim); max-width:480px; font-size:1.08rem; margin-top:20px; }
+  .hero-ctas{ display:flex; gap:14px; margin-top:30px; flex-wrap:wrap; }
+
+  /* nearby map card */
+  .map-card{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:18px; box-shadow:var(--shadow);
+  }
+  .map-card .map-head{
+    display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;
+  }
+  .map-card .map-head .t{ font-weight:600; font-size:0.98rem; display:flex; align-items:center; gap:8px; }
+  .map-card .pin-ic{ color:var(--blue); }
+  .map-card .live{
+    font-size:0.74rem; color:var(--sky); font-weight:600; display:flex; align-items:center; gap:6px;
+    background:var(--blue-soft); padding:4px 10px; border-radius:999px;
+  }
+  .map-card .live::before{ content:''; width:7px; height:7px; border-radius:50%; background:var(--blue); box-shadow:0 0 6px var(--blue); }
+  .mini-map{
+    position:relative; border-radius:var(--radius-sm); overflow:hidden;
+    aspect-ratio:1/0.82; background:var(--surface-2); border:1px solid var(--line);
+    cursor:crosshair;
+  }
+  .mini-map svg{ width:100%; height:100%; display:block; }
+  .bike-dot{ cursor:pointer; transition:.15s ease; }
+  .bike-dot circle.body{ fill:var(--blue); }
+  .bike-dot:hover circle.body{ fill:var(--blue-dark); }
+  .bike-dot.you circle.body{ fill:var(--amber); }
+  .map-legend{
+    display:flex; gap:16px; margin-top:12px; font-size:0.8rem; color:var(--text-dim); flex-wrap:wrap;
+  }
+  .map-legend span{ display:flex; align-items:center; gap:6px; }
+  .lg-dot{ width:10px; height:10px; border-radius:50%; }
+  .map-tip{
+    margin-top:10px; font-size:0.82rem; color:var(--text-dim);
+    background:var(--surface-2); border-radius:12px; padding:10px 12px; min-height:40px;
+  }
+  .map-tip b{ color:var(--text); }
+  .bike-dot circle.body{ transition:.15s ease; }
+  .bike-dot.sel circle.body{ stroke:var(--text); stroke-width:2.5; }
+  .bike-dot.taken{ opacity:.3; pointer-events:none; }
+  .mt-actions{ display:flex; gap:8px; margin-top:12px; }
+  .mini-btn{
+    border:none; background:var(--blue); color:#04150e; font-weight:700; font-size:0.82rem;
+    padding:9px 14px; border-radius:10px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;
+    transition:.15s ease;
+  }
+  .mini-btn:hover{ background:var(--blue-dark); }
+  .mini-btn.ghost{ background:var(--surface-2); color:var(--text); border:1px solid var(--line); }
+  .mini-btn.ghost:hover{ border-color:var(--blue); color:var(--blue); }
+  .map-refresh{
+    width:32px; height:32px; border-radius:9px; border:1px solid var(--line);
+    background:var(--surface-2); color:var(--text-dim); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:.15s ease;
+  }
+  .map-refresh:hover{ color:var(--blue); border-color:var(--blue); }
+
+  /* ticker */
+  .ticker{
+    margin-top:40px; border:1px solid var(--line); border-radius:var(--radius);
+    background:var(--surface); padding:22px 26px; box-shadow:var(--shadow-soft);
+    display:grid; grid-template-columns:repeat(4,1fr); gap:18px;
+  }
+  .ticker-item .label{
+    color:var(--text-dimmer); font-size:0.72rem; text-transform:uppercase;
+    letter-spacing:0.07em; margin-bottom:6px;
+  }
+  .ticker-item .value{ font-family:'Sora', sans-serif; font-size:1.35rem; font-weight:700; letter-spacing:-0.02em; }
+  .ticker-item .value.accent{ color:var(--blue); }
+  @media (max-width:700px){ .ticker{ grid-template-columns:repeat(2,1fr); } }
+
+  /* ---------- How it works ---------- */
+  .stops{ display:flex; flex-direction:column; gap:16px; }
+  .stop{
+    display:grid; grid-template-columns:56px 1fr; gap:22px;
+    padding:26px; background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); box-shadow:var(--shadow-soft);
+    transition:.15s ease;
+  }
+  .stop:hover{ transform:translateY(-2px); box-shadow:var(--shadow); }
+  .stop-marker{
+    width:48px; height:48px; border-radius:16px;
+    background:var(--blue-soft);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace; font-weight:600; color:var(--blue); font-size:1rem;
+  }
+  .stop h3{ font-size:1.2rem; margin-bottom:8px; }
+  .stop p{ color:var(--text-dim); max-width:560px; }
+  .stop-meta{ font-family:'JetBrains Mono', monospace; font-size:0.8rem; color:var(--blue); margin-top:10px; }
+
+  /* ---------- Fleet ---------- */
+  .fleet-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:900px){ .fleet-grid{ grid-template-columns:1fr; } }
+  .bike-card{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:26px; box-shadow:var(--shadow-soft);
+    display:flex; flex-direction:column; transition:.15s ease;
+  }
+  .bike-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow); }
+  .bike-card .tag{
+    align-self:flex-start; font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--blue); font-weight:600; margin-bottom:14px;
+    background:var(--blue-soft); padding:5px 12px; border-radius:999px;
+  }
+  .bike-card h3{ font-size:1.35rem; margin-bottom:6px; }
+  .bike-card .sub{ color:var(--text-dim); font-size:0.92rem; margin-bottom:22px; }
+  .bike-specs{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px 8px;
+    font-family:'JetBrains Mono', monospace; font-size:0.84rem;
+    border-top:1px solid var(--line); padding-top:18px; margin-top:auto;
+  }
+  .bike-specs .k{ color:var(--text-dimmer); }
+  .bike-specs .v{ color:var(--text); text-align:right; }
+  .bike-price{ margin-top:20px; font-size:1.1rem; font-weight:600; }
+  .bike-price span{ color:var(--text-dimmer); font-weight:400; font-size:0.85rem; }
+  .bike-actions{ display:flex; gap:10px; margin-top:18px; }
+  .bike-actions .btn-primary, .bike-actions .btn-ghost{ flex:1; justify-content:center; padding:11px 14px; font-size:0.9rem; }
+
+  /* ---------- Pricing ---------- */
+  .price-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:900px){ .price-grid{ grid-template-columns:1fr; } }
+  .price-card{
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:30px 26px; background:var(--surface); position:relative; box-shadow:var(--shadow-soft);
+    transition:box-shadow .28s ease, border-color .28s ease, background .28s ease, transform .2s ease;
+  }
+  .price-card.featured{ transform:translateY(-4px); }
+  .price-card.selected{
+    border-color:var(--blue) !important;
+    box-shadow:0 0 0 1px var(--blue) !important;
+  }
+  .price-card.selected::after{
+    content:'Ваш тариф'; position:absolute; top:-12px; left:24px;
+    background:var(--blue); color:#04150e; font-size:0.72rem; font-weight:700;
+    padding:5px 12px; border-radius:999px; letter-spacing:0.01em;
+  }
+  .price-card.selected .btn-ghost{ border-color:var(--blue); color:var(--blue); }
+  .price-card.justpicked{ animation:planPick .6s cubic-bezier(.2,.8,.2,1); }
+  @keyframes planPick{ 0%{ transform:translateY(0) scale(1);} 35%{ transform:translateY(-6px) scale(1.03);} 100%{ transform:translateY(0) scale(1);} }
+  .current-plan-bar{
+    display:inline-flex; align-items:center; gap:8px; margin-bottom:28px;
+    background:var(--blue-soft); border:1px solid var(--blue); color:var(--text);
+    padding:10px 16px; border-radius:999px; font-size:0.92rem; transition:background .3s ease;
+  }
+  .current-plan-bar svg{ color:var(--blue); }
+  .current-plan-bar b{ color:var(--blue); font-weight:700; }
+  .current-plan-bar.flash{ animation:barFlash .7s ease; }
+  @keyframes barFlash{ 0%{ background:var(--blue); } 100%{ background:var(--blue-soft); } }
+  .price-card.featured{
+    border-color:var(--blue);
+    background:linear-gradient(180deg, var(--blue-soft), var(--surface) 42%);
+    box-shadow:var(--shadow);
+  }
+  .price-card .badge{
+    position:absolute; top:-12px; right:24px;
+    background:var(--blue); color:#04150e;
+    font-size:0.72rem; font-weight:700; padding:5px 12px; border-radius:999px;
+  }
+  .price-card h3{ font-size:1.1rem; color:var(--text-dim); font-weight:500; margin-bottom:14px; }
+  .price-card .amount{ font-size:2.2rem; font-weight:700; font-family:'Sora', sans-serif; }
+  .price-card .amount span{ font-size:1rem; color:var(--text-dimmer); font-weight:400; }
+  .price-card ul{ list-style:none; margin-top:24px; display:flex; flex-direction:column; gap:12px; }
+  .price-card li{ color:var(--text-dim); font-size:0.92rem; padding-left:24px; position:relative; }
+  .price-card li::before{
+    content:'✓'; position:absolute; left:0; color:var(--blue); font-weight:700;
+  }
+  .price-card .btn-ghost, .price-card .btn-primary{ display:flex; justify-content:center; margin-top:26px; width:100%; }
+
+  /* ---------- Calculators ---------- */
+  .calc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+  @media (max-width:840px){ .calc-grid{ grid-template-columns:1fr; } }
+  .calc{
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--radius); padding:28px; box-shadow:var(--shadow-soft);
+  }
+  .calc h3{ font-size:1.25rem; margin-bottom:4px; display:flex; align-items:center; gap:10px; }
+  .calc .calc-ic{
+    width:36px; height:36px; border-radius:12px; background:var(--blue-soft);
+    display:flex; align-items:center; justify-content:center; color:var(--blue);
+  }
+  .calc .calc-sub{ color:var(--text-dim); font-size:0.9rem; margin-bottom:22px; }
+  .slider-row{ margin-bottom:22px; }
+  .slider-row .lab{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; }
+  .slider-row .lab .name{ font-size:0.9rem; color:var(--text-dim); }
+  .slider-row .lab .val{ font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--blue); font-size:1rem; }
+  input[type=range]{
+    -webkit-appearance:none; appearance:none; width:100%; height:8px; border-radius:999px;
+    background:var(--surface-2); outline:none; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; appearance:none; width:24px; height:24px; border-radius:50%;
+    background:var(--blue); border:4px solid var(--surface); box-shadow:0 0 0 1px var(--blue); cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:20px; height:20px; border-radius:50%; background:var(--blue); border:4px solid #fff;
+    box-shadow:0 0 0 1px var(--blue); cursor:pointer;
+  }
+  .seg{ display:flex; gap:8px; margin-bottom:22px; flex-wrap:wrap; }
+  .seg button{
+    flex:1; min-width:80px; border:1px solid var(--line); background:var(--surface);
+    padding:10px 8px; border-radius:12px; cursor:pointer; font-size:0.86rem; color:var(--text-dim);
+    transition:.15s ease;
+  }
+  .seg button.on{ background:var(--blue); color:#04150e; border-color:var(--blue); font-weight:700; }
+  .calc-out{
+    border-top:1px dashed var(--line); margin-top:8px; padding-top:20px;
+  }
+  .calc-out .row{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:0.9rem; color:var(--text-dim); }
+  .calc-out .row .rv{ font-family:'JetBrains Mono',monospace; color:var(--text); }
+  .calc-total{
+    display:flex; justify-content:space-between; align-items:baseline;
+    background:var(--blue-soft); border:1px solid var(--glass-brd);
+    border-radius:var(--radius-sm); padding:16px 18px; margin-top:8px;
+  }
+  .calc-total .lbl{ font-size:0.9rem; color:var(--sky); font-weight:600; }
+  .calc-total .num{ font-size:1.9rem; font-weight:700; color:var(--calc-num); font-family:'Sora',sans-serif; }
+  .calc-total .num span{ font-size:0.9rem; font-weight:500; }
+  .calc-note{ font-size:0.8rem; color:var(--text-dimmer); margin-top:12px; }
+
+  /* ---------- Coverage ---------- */
+  .coverage{ display:grid; grid-template-columns:1fr 1fr; gap:48px; align-items:center; }
+  @media (max-width:800px){ .coverage{ grid-template-columns:1fr; } }
+  .coverage-stats{ display:flex; flex-direction:column; gap:18px; margin-top:24px; }
+  .coverage-stat{
+    display:flex; align-items:center; gap:16px; background:var(--surface);
+    border:1px solid var(--line); border-radius:var(--radius-sm); padding:16px 18px; box-shadow:var(--shadow-soft);
+  }
+  .coverage-stat .num{ font-size:1.7rem; font-weight:700; font-family:'Sora', sans-serif; color:var(--blue); min-width:90px; }
+  .coverage-stat .label{ color:var(--text-dim); font-size:0.92rem; }
+  .map-box{
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:var(--surface); aspect-ratio:4/3; position:relative; overflow:hidden; box-shadow:var(--shadow-soft);
+  }
+  .map-box svg{ width:100%; height:100%; }
+  .route-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:26px; }
+  .route-top{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:6px; }
+  .route-name{ font-family:'Sora',sans-serif; font-size:1.4rem; font-weight:700; }
+  .route-meta{ display:flex; align-items:center; gap:8px; color:var(--text-dim); font-size:0.9rem; margin-top:6px; }
+  .route-meta svg{ color:var(--blue); }
+  .route-sights{ display:flex; flex-direction:column; gap:2px; margin-top:20px; }
+  .sight{ display:flex; align-items:center; gap:14px; padding:12px 0; position:relative; }
+  .sight:not(:last-child)::before{ content:''; position:absolute; left:15px; top:34px; bottom:-6px; width:2px; background:var(--line); }
+  .sight .num{ width:32px; height:32px; border-radius:50%; flex:none; background:var(--blue-soft); color:var(--blue);
+    border:1px solid var(--blue); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.85rem; font-family:'JetBrains Mono',monospace; z-index:1; }
+  .sight .snm{ font-weight:600; font-size:0.98rem; }
+  .sight .sd{ color:var(--text-dimmer); font-size:0.82rem; }
+
+  /* service centers map */
+  .svc-wrap{ display:grid; grid-template-columns:1.1fr 0.9fr; gap:24px; align-items:stretch; }
+  @media (max-width:820px){ .svc-wrap{ grid-template-columns:1fr; } }
+  .svc-map{ position:relative; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:var(--surface); min-height:300px; }
+  .svc-map svg{ width:100%; height:100%; position:absolute; inset:0; }
+  .svc-pins{ position:absolute; inset:0; }
+  .svc-pin{ position:absolute; transform:translate(-50%,-100%); background:none; border:none; cursor:pointer; padding:0; color:var(--blue); transition:.15s ease; }
+  .svc-pin svg{ width:26px; height:26px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+  .svc-pin .pdot{ position:absolute; left:50%; top:9px; transform:translate(-50%,-50%); width:7px; height:7px; border-radius:50%; background:#fff; }
+  .svc-pin:hover, .svc-pin.active{ color:var(--sky); transform:translate(-50%,-100%) scale(1.18); }
+  .svc-pin .plabel{ position:absolute; top:-6px; left:50%; transform:translate(-50%,-100%); white-space:nowrap;
+    background:var(--elevated); border:1px solid var(--line); color:var(--text); font-size:0.72rem; font-weight:600;
+    padding:3px 8px; border-radius:8px; opacity:0; pointer-events:none; transition:.15s ease; }
+  .svc-pin:hover .plabel, .svc-pin.active .plabel{ opacity:1; }
+  .svc-list{ display:flex; flex-direction:column; gap:10px; }
+  .svc-item{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); padding:16px 18px; cursor:pointer; transition:.15s ease; }
+  .svc-item:hover, .svc-item.active{ border-color:var(--blue); }
+  .svc-item .sname{ font-weight:700; display:flex; align-items:center; gap:8px; }
+  .svc-item .sname .idx{ width:22px; height:22px; border-radius:50%; background:var(--blue-soft); color:var(--blue); border:1px solid var(--blue);
+    display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-family:'JetBrains Mono',monospace; flex:none; }
+  .svc-item .saddr{ color:var(--text-dim); font-size:0.88rem; margin-top:6px; }
+  .svc-item .smeta{ color:var(--text-dimmer); font-size:0.8rem; margin-top:6px; display:flex; gap:14px; flex-wrap:wrap; }
+  .svc-item .smeta b{ color:var(--text-dim); font-weight:600; }
+  .station{ fill:var(--station-fill); stroke:var(--blue); stroke-width:2.5; }
+  .m-bg{ fill:var(--map-bg); }
+  .m-park{ fill:var(--map-park); }
+  .m-water{ fill:var(--map-water); }
+  .m-street{ stroke:var(--map-street); }
+  .m-street2{ stroke:var(--map-street2); }
+
+  /* ---------- Support ---------- */
+  .faq{ display:flex; flex-direction:column; gap:12px; max-width:760px; }
+  .faq-item{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm);
+    padding:4px 20px; box-shadow:var(--shadow-soft);
+  }
+  .faq-item summary{
+    cursor:pointer; padding:16px 0; font-weight:600; list-style:none;
+    display:flex; justify-content:space-between; align-items:center; gap:12px;
+  }
+  .faq-item summary::-webkit-details-marker{ display:none; }
+  .faq-item summary::after{ content:'+'; color:var(--blue); font-size:1.4rem; font-weight:400; }
+  .faq-item[open] summary::after{ content:'–'; }
+  .faq-item p{ color:var(--text-dim); padding:0 0 18px; font-size:0.94rem; }
+  .support-cards{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; margin-bottom:40px; }
+  @media (max-width:800px){ .support-cards{ grid-template-columns:1fr; } }
+  .support-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px; box-shadow:var(--shadow-soft);
+  }
+  .support-card .sic{
+    width:44px; height:44px; border-radius:14px; background:var(--blue-soft); color:var(--blue);
+    display:flex; align-items:center; justify-content:center; margin-bottom:14px;
+    border:1px solid var(--glass-brd);
+  }
+  .support-card h3{ font-size:1.05rem; margin-bottom:6px; }
+  .support-card p{ color:var(--text-dim); font-size:0.9rem; }
+  .support-card a{ color:var(--blue); font-weight:600; font-size:0.9rem; display:inline-block; margin-top:10px; }
+
+  /* ---------- Legal (terms/privacy) ---------- */
+  .legal{ max-width:760px; }
+  .legal h3{ font-size:1.2rem; margin:32px 0 10px; }
+  .legal p{ color:var(--text-dim); margin-bottom:12px; }
+  .legal ul{ color:var(--text-dim); margin:0 0 12px 20px; display:flex; flex-direction:column; gap:8px; }
+  .legal .updated{ color:var(--text-dimmer); font-size:0.85rem; margin-top:8px; }
+
+  /* ---------- Testimonials ---------- */
+  .quotes{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:900px){ .quotes{ grid-template-columns:1fr; } }
+  .quote-card{ border:1px solid var(--line); border-radius:var(--radius); padding:26px; background:var(--surface); box-shadow:var(--shadow-soft); }
+  .quote-card p{ color:var(--text); font-size:0.98rem; margin-bottom:18px; }
+  .quote-card .who{ display:flex; align-items:center; gap:10px; }
+  .avatar{
+    width:36px; height:36px; border-radius:50%;
+    background:var(--blue-soft); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace; font-size:0.8rem; color:var(--blue);
+  }
+  .who .name{ font-weight:600; font-size:0.9rem; }
+  .who .role{ color:var(--text-dimmer); font-size:0.8rem; }
+
+  /* ---------- Profile ---------- */
+  .profile-head{
+    display:flex; align-items:center; gap:20px; background:var(--surface);
+    border:1px solid var(--line); border-radius:var(--radius); padding:26px; box-shadow:var(--shadow-soft);
+    flex-wrap:wrap;
+  }
+  .profile-av{
+    width:72px; height:72px; border-radius:24px; background:linear-gradient(135deg,var(--blue),var(--sky));
+    color:#fff; display:flex; align-items:center; justify-content:center;
+    font-family:'Sora',sans-serif; font-weight:700; font-size:1.6rem;
+  }
+  .profile-head .who .nm{ font-size:1.4rem; font-weight:700; }
+  .profile-head .who .em{ color:var(--text-dim); font-size:0.9rem; }
+  .profile-head .plan-badge{
+    margin-left:auto; background:var(--blue-soft); color:var(--sky);
+    border:1px solid var(--glass-brd);
+    padding:8px 16px; border-radius:999px; font-weight:600; font-size:0.85rem;
+  }
+  .profile-stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin:22px 0; }
+  @media (max-width:700px){ .profile-stats{ grid-template-columns:repeat(2,1fr); } }
+  .pstat{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); padding:18px; box-shadow:var(--shadow-soft); }
+  .pstat .n{ font-size:1.6rem; font-weight:700; font-family:'Sora',sans-serif; color:var(--blue); }
+  .pstat .l{ color:var(--text-dim); font-size:0.82rem; margin-top:4px; }
+  .trips{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:8px 24px; box-shadow:var(--shadow-soft); }
+  .trip{ display:flex; align-items:center; gap:16px; padding:16px 0; border-bottom:1px solid var(--line); }
+  .trip:last-child{ border-bottom:none; }
+  .trip .tic{ width:40px; height:40px; border-radius:12px; background:var(--blue-soft); color:var(--blue); display:flex; align-items:center; justify-content:center; }
+  .trip .info{ flex:1; }
+  .trip .info .r{ font-weight:600; font-size:0.94rem; }
+  .trip .info .d{ color:var(--text-dimmer); font-size:0.82rem; }
+  .trip .cost{ font-family:'JetBrains Mono',monospace; font-weight:600; }
+
+  /* profile sub-tabs */
+  .prof-tabs{ display:flex; gap:8px; margin:24px 0 22px; flex-wrap:wrap; }
+  .prof-tab{
+    display:flex; align-items:center; gap:8px; padding:10px 16px; border-radius:999px;
+    border:1px solid var(--line); background:var(--surface); color:var(--text-dim);
+    cursor:pointer; font-size:0.9rem; font-weight:600; transition:.15s ease;
+  }
+  .prof-tab:hover{ color:var(--text); border-color:var(--blue); }
+  .prof-tab.active{ background:var(--blue); color:#04150e; border-color:var(--blue); box-shadow:none; }
+  .prof-panel{ display:none; animation:fade .3s ease; }
+  .prof-panel.active{ display:block; }
+
+  .ride-card{
+    background:var(--glass); backdrop-filter:blur(16px); border:1px solid var(--glass-brd);
+    border-radius:var(--radius); padding:20px 22px; margin-bottom:22px; box-shadow:var(--shadow-soft);
+  }
+  .ride-idle, .ride-live{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .ride-ic{
+    width:48px; height:48px; border-radius:14px; background:var(--blue-soft); color:var(--blue);
+    display:flex; align-items:center; justify-content:center; border:1px solid var(--glass-brd);
+  }
+  .ride-ic.live{ background:var(--blue); color:#04150e; animation:pulseGlow 1.6s ease-in-out infinite; }
+  @keyframes pulseGlow{ 50%{ box-shadow:0 0 0 6px var(--blue-soft); } }
+  .rc-t{ font-weight:600; font-size:1rem; }
+  .rc-s{ color:var(--text-dim); font-size:0.86rem; margin-top:2px; }
+  .ride-idle .btn-primary, .ride-live .btn-ghost{ margin-left:auto; }
+
+  .prof-grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:700px){ .prof-grid2{ grid-template-columns:1fr; } }
+  .pcard{
+    background:var(--glass); backdrop-filter:blur(16px); border:1px solid var(--glass-brd);
+    border-radius:var(--radius); padding:22px; box-shadow:var(--shadow-soft);
+  }
+  .pcard-h{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .pcard-t{ display:flex; align-items:center; gap:8px; font-weight:600; font-size:0.95rem; color:var(--text-dim); }
+  .wallet-sum{ font-family:'Sora',sans-serif; font-size:2.2rem; font-weight:700; color:var(--blue); }
+  .wallet-sum .cur{ font-size:1.1rem; color:var(--text-dim); }
+  .topup{ display:flex; align-items:center; gap:8px; margin-top:16px; flex-wrap:wrap; font-size:0.86rem; color:var(--text-dim); }
+  .chip{
+    border:1px solid var(--line); background:var(--surface-2); color:var(--text);
+    padding:7px 14px; border-radius:999px; cursor:pointer; font-weight:600; font-size:0.84rem; transition:.15s ease;
+  }
+  .chip:hover{ border-color:var(--blue); color:var(--blue); }
+  .plan-now{ font-family:'Sora',sans-serif; font-size:1.35rem; font-weight:700; }
+  .plan-sub{ color:var(--text-dim); font-size:0.86rem; margin-top:4px; }
+
+  .pay-row{ display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .pay-row:last-of-type{ border-bottom:none; }
+  .pay-brand{
+    font-family:'Sora',sans-serif; font-weight:700; font-size:0.78rem; letter-spacing:0.04em;
+    background:var(--blue-soft); color:var(--blue); padding:6px 10px; border-radius:8px; min-width:52px; text-align:center;
+  }
+  .pay-num{ font-family:'JetBrains Mono',monospace; font-weight:600; }
+  .pay-def{ margin-left:auto; font-size:0.76rem; color:var(--blue); background:var(--blue-soft); padding:4px 10px; border-radius:999px; }
+  .pay-link{ margin-left:auto; background:none; border:none; color:var(--blue); font-weight:600; font-size:0.82rem; cursor:pointer; }
+  .pay-hist{ display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--line); font-size:0.9rem; color:var(--text-dim); }
+  .pay-hist:last-child{ border-bottom:none; }
+  .pay-hist .mono{ color:var(--text); font-weight:600; }
+  .pay-hist .mono.pos{ color:#22c37b; }
+
+  .toggle-row{ display:flex; align-items:center; justify-content:space-between; padding:12px 0; border-bottom:1px solid var(--line); font-size:0.92rem; cursor:pointer; }
+  .toggle-row:last-child{ border-bottom:none; }
+  .toggle{ width:44px; height:26px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); position:relative; transition:.2s ease; flex:none; }
+  .toggle::after{ content:''; position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:var(--text-dimmer); transition:.2s ease; }
+  .toggle.on{ background:var(--blue); border-color:var(--blue); }
+  .toggle.on::after{ left:20px; background:#fff; }
+
+  .ref-sub{ color:var(--text-dim); font-size:0.88rem; margin-bottom:14px; }
+  .ref-code{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .ref-code .mono{ background:var(--surface-2); border:1px dashed var(--glass-brd); padding:10px 16px; border-radius:12px; font-weight:600; letter-spacing:0.04em; color:var(--blue); }
+
+  /* ---------- Motion: photo marquee ---------- */
+  .marquee-sec{ padding:26px 0 40px; }
+  .marquee{
+    overflow:hidden;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+  }
+  .marquee-track{ display:flex; gap:16px; width:max-content; animation:marq 34s linear infinite; }
+  .marquee:hover .marquee-track{ animation-play-state:paused; }
+  .marq-item{
+    width:300px; height:186px; border-radius:var(--radius-sm); overflow:hidden;
+    border:1px solid var(--line); flex:none; position:relative; background:var(--photo-a);
+  }
+  .marq-item img{ width:100%; height:100%; object-fit:cover; }
+  .marq-item span{
+    position:absolute; left:12px; bottom:10px; color:#fff; font-size:0.76rem; font-weight:600;
+    font-family:'JetBrains Mono',monospace; text-shadow:0 1px 4px rgba(0,0,0,.6);
+  }
+  @keyframes marq{ to{ transform:translateX(calc(-50% - 8px)); } }
+  @media (max-width:600px){ .marq-item{ width:220px; height:140px; } }
+
+  /* ken-burns on gallery imagery */
+  .car-slide img{ animation:kenburns 20s ease-in-out infinite alternate; }
+  @keyframes kenburns{ from{ transform:scale(1); } to{ transform:scale(1.14); } }
+
+  /* CTA video band */
+  .cta-video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+  .cta-overlay{ position:absolute; inset:0; z-index:1;
+    background:linear-gradient(180deg, rgba(6,16,11,.55), rgba(6,16,11,.82)); }
+  .cta-content{ position:relative; z-index:2; }
+
+  /* ---------- Final CTA ---------- */
+  .final-cta{ text-align:center; padding:80px 0; }
+  .final-cta .box{
+    position:relative; overflow:hidden; background:#05100b;
+    border:1px solid var(--line);
+    border-radius:24px; padding:72px 32px; color:#fff;
+  }
+  .final-cta h2{ font-size:clamp(1.8rem, 4.5vw, 2.7rem); font-weight:700; max-width:640px; margin:0 auto; }
+  .final-cta p{ color:rgba(255,255,255,.9); margin-top:14px; }
+  .final-ctas{ display:flex; gap:14px; justify-content:center; margin-top:28px; flex-wrap:wrap; }
+  .final-cta .btn-primary{ background:#fff; color:var(--blue-dark); }
+  .final-cta .btn-primary:hover{ background:#f0f4ff; }
+  .final-cta .btn-ghost{ background:transparent; color:#fff; border-color:rgba(255,255,255,.5); }
+  .final-cta .btn-ghost:hover{ border-color:#fff; color:#fff; }
+
+  footer{ border-top:1px solid var(--line); padding:40px 0 32px; background:var(--surface); }
+  .footer-grid{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:24px; }
+  .footer-links{ display:flex; gap:26px; color:var(--text-dim); font-size:0.9rem; flex-wrap:wrap; }
+  .footer-links a{ cursor:pointer; }
+  .footer-links a:hover{ color:var(--blue); }
+  .footer-bottom{
+    margin-top:28px; padding-top:22px; border-top:1px solid var(--line);
+    color:var(--text-dimmer); font-size:0.82rem;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+  }
+  .footer-bottom a{ cursor:pointer; }
+  .footer-bottom a:hover{ color:var(--blue); }
+
+  /* ---------- Modal ---------- */
+  .modal-back{
+    position:fixed; inset:0; background:rgba(29,39,64,.5); backdrop-filter:blur(3px);
+    display:none; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  .modal-back.open{ display:flex; }
+  .modal{
+    background:var(--surface); border-radius:var(--radius); padding:34px; width:100%; max-width:400px;
+    box-shadow:0 30px 70px -20px rgba(29,39,64,.5); animation:pop .25s ease;
+  }
+  @keyframes pop{ from{ opacity:0; transform:scale(.96) translateY(10px);} to{ opacity:1; transform:none; } }
+  .modal .mh{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .modal h3{ font-size:1.5rem; }
+  .modal .close{ background:none; border:none; font-size:1.5rem; color:var(--text-dimmer); cursor:pointer; line-height:1; }
+  .modal .mp{ color:var(--text-dim); font-size:0.92rem; margin-bottom:22px; }
+  .field{ margin-bottom:16px; }
+  .field label{ display:block; font-size:0.84rem; color:var(--text-dim); margin-bottom:7px; font-weight:500; }
+  .field input{
+    width:100%; padding:13px 15px; border:1px solid var(--line); border-radius:12px;
+    font-size:0.95rem; background:var(--surface-2); color:var(--text); transition:.15s ease;
+  }
+  .field input:focus{ outline:none; border-color:var(--blue); background:var(--surface); box-shadow:0 0 0 3px var(--blue-soft); }
+  .field input::placeholder{ color:var(--text-dimmer); }
+  .modal .btn-primary{ width:100%; justify-content:center; margin-top:6px; }
+  .modal .alt{ text-align:center; font-size:0.86rem; color:var(--text-dim); margin-top:18px; }
+  .modal .alt a{ color:var(--blue); font-weight:600; cursor:pointer; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed; left:50%; bottom:28px; transform:translateX(-50%) translateY(20px);
+    background:var(--elevated); color:var(--text); padding:14px 22px; border-radius:14px;
+    font-size:0.92rem; font-weight:500;
+    border:1px solid var(--line);
+    box-shadow:0 18px 44px -14px rgba(0,0,0,.7);
+    display:flex; align-items:center; gap:10px; z-index:120;
+    opacity:0; pointer-events:none; transition:.28s ease; max-width:90vw;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast .tk{ color:#8fc0ff; font-size:1.1rem; }
+
+  /* ============================================================
+     FUTURISTIC LAYER
+     ============================================================ */
+  body{ position:relative; }
+  .fx-bg{ position:fixed; inset:0; z-index:-2; overflow:hidden; pointer-events:none;
+    background:radial-gradient(120% 70% at 50% -15%, var(--blue-soft), transparent 55%); }
+  .fx-bg::before{
+    content:''; position:absolute; inset:-2px;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:48px 48px;
+    -webkit-mask-image:radial-gradient(130% 90% at 50% 0%, #000 0%, transparent 72%);
+    mask-image:radial-gradient(130% 90% at 50% 0%, #000 0%, transparent 72%);
+  }
+  /* minimalist: no orbs */
+  .orb{ display:none; }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; } }
+
+  /* headings — flat, no gradient (minimalist) */
+  .hero h1 span{ color:var(--blue); }
+  .page-title, .section-head h2{ color:var(--text); }
+
+  /* header — thin hairline */
+  header{ background:var(--header-bg); border-bottom:1px solid var(--line); }
+  header::after{ display:none; }
+
+  /* cards — flat, single hairline border, no glow */
+  .stop,.bike-card,.price-card,.calc,.quote-card,.coverage-stat,.support-card,
+  .faq-item,.map-card,.ticker,.trips,.pstat,.profile-head,.map-box{
+    background:var(--surface) !important;
+    backdrop-filter:none; -webkit-backdrop-filter:none;
+    border-color:var(--line);
+    box-shadow:none;
+  }
+  .price-card.featured{
+    background:var(--surface) !important;
+    border-color:var(--blue);
+    box-shadow:none;
+  }
+  .bike-card:hover,.stop:hover{
+    border-color:var(--blue);
+    box-shadow:none;
+  }
+
+  /* buttons — flat solid accent */
+  .btn-primary, .nav-cta{ position:relative; box-shadow:none; }
+  .btn-primary:hover{ box-shadow:none; }
+  .eyebrow{ box-shadow:none; background:transparent; padding:0; color:var(--blue); }
+
+  /* ---------- Fleet photos ---------- */
+  .bike-photo{
+    position:relative; height:180px; border-radius:16px; overflow:hidden;
+    margin:-6px -6px 20px; background:linear-gradient(135deg,var(--photo-a),var(--photo-b));
+    border:1px solid var(--glass-brd);
+  }
+  .bike-photo img{
+    width:100%; height:100%; object-fit:cover; transition:transform .5s ease;
+  }
+  .bike-card:hover .bike-photo img{ transform:scale(1.06); }
+  .bike-photo .ph-fallback{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:3rem; color:var(--blue); background:linear-gradient(135deg,var(--photo-a),var(--photo-b));
+  }
+  .bike-photo .ph-glow{
+    position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg,transparent 55%, rgba(11,22,55,.35));
+  }
+  .bike-photo .ph-tag{
+    position:absolute; left:12px; bottom:10px; color:#fff; font-size:0.78rem; font-weight:600;
+    text-shadow:0 1px 4px rgba(0,0,0,.5); font-family:'JetBrains Mono',monospace;
+  }
+  /* real catalogue product shots (on white) */
+  .bike-photo.product{ background:#fff; }
+  .bike-photo.product img{ object-fit:contain; padding:8px; }
+  .bike-photo.product .ph-glow{ display:none; }
+  .bike-photo.product .ph-tag{ color:#0f1a15; text-shadow:none; background:rgba(255,255,255,.7); padding:3px 8px; border-radius:6px; }
+
+  /* ---------- Media carousel (dot nav with photo + video) ---------- */
+  .gallery .carousel{ position:relative; }
+  .car-frame{
+    position:relative; border-radius:var(--radius); overflow:hidden;
+    aspect-ratio:16/9; background:#05100b;
+    border:1px solid var(--line);
+    box-shadow:none;
+  }
+  .car-track{ display:flex; height:100%; transition:transform .55s cubic-bezier(.4,0,.2,1); }
+  .car-slide{ min-width:100%; height:100%; position:relative; }
+  .car-slide img, .car-slide video{ width:100%; height:100%; object-fit:cover; display:block; }
+  .car-cap{
+    position:absolute; left:20px; bottom:20px; right:20px; color:#fff; z-index:2;
+    text-shadow:0 2px 10px rgba(0,0,0,.6);
+  }
+  .car-cap .k{ font-family:'JetBrains Mono',monospace; font-size:0.74rem; letter-spacing:.08em; text-transform:uppercase; color:#a7f3d0; }
+  .car-cap .t{ font-size:1.15rem; font-weight:600; margin-top:3px; font-family:'Sora',sans-serif; }
+  .car-slide.vid .car-cap{ display:none; }
+  .car-shade{ position:absolute; inset:0; background:linear-gradient(180deg,transparent 45%,rgba(6,12,30,.7)); pointer-events:none; z-index:1; }
+  .car-slide.vid .car-shade{ display:none; }
+  .car-arrow{
+    position:absolute; top:50%; transform:translateY(-50%); z-index:3;
+    width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.5);
+    background:rgba(12,20,40,.45); backdrop-filter:blur(6px); color:#fff; font-size:1.5rem;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; transition:.15s ease;
+  }
+  .car-arrow:hover{ background:var(--blue); border-color:var(--blue); }
+  .car-arrow.prev{ left:16px; } .car-arrow.next{ right:16px; }
+  .car-badge{
+    position:absolute; top:16px; left:16px; z-index:3; display:flex; align-items:center; gap:7px;
+    background:rgba(12,20,40,.5); backdrop-filter:blur(6px); color:#fff;
+    padding:6px 12px; border-radius:999px; font-size:0.78rem; font-weight:600;
+    border:1px solid rgba(255,255,255,.3);
+  }
+  .car-badge .rd{ width:8px; height:8px; border-radius:50%; background:var(--amber); box-shadow:0 0 8px var(--amber); }
+
+  .dots{ display:flex; gap:12px; margin-top:18px; justify-content:center; flex-wrap:wrap; }
+  .dot-thumb{
+    width:84px; height:52px; border-radius:12px; overflow:hidden; cursor:pointer;
+    position:relative; border:2px solid transparent; opacity:.55; transition:.2s ease;
+    background:var(--photo-a);
+  }
+  .dot-thumb img{ width:100%; height:100%; object-fit:cover; }
+  .dot-thumb:hover{ opacity:.9; }
+  .dot-thumb.on{ opacity:1; border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft); }
+  .dot-thumb .play{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(6,12,30,.35); color:#fff; font-size:1.1rem;
+  }
+  @media (max-width:600px){ .dot-thumb{ width:60px; height:40px; } }
+
+  /* ============ POLISH + NEW FUNCTIONS ============ */
+  /* smoother interactions */
+  .bike-card,.price-card,.stop,.support-card,.quote-card,.pcard,.pstat,.chip,.faq-item,
+  .coverage-stat,.trip,.dot-thumb,.btn-primary,.btn-ghost,.nav-links a{
+    transition:border-color .2s ease, transform .2s ease, background .2s ease, color .15s ease, box-shadow .2s ease;
+  }
+  .support-card:hover,.quote-card:hover,.coverage-stat:hover,.pstat:hover{ border-color:var(--blue); transform:translateY(-2px); }
+  .btn-primary:hover{ transform:translateY(-1px); }
+  .btn-primary:active,.btn-ghost:active{ transform:translateY(0); }
+  .faq-item[open]{ border-color:var(--blue); }
+  .section-head h2{ letter-spacing:-0.03em; }
+
+  /* scroll reveal */
+  .reveal{ opacity:0; transform:translateY(20px); transition:opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){ .reveal{ opacity:1 !important; transform:none !important; } }
+
+  /* back to top */
+  .to-top{
+    position:fixed; right:22px; bottom:22px; z-index:60; width:46px; height:46px; border-radius:50%;
+    border:1px solid var(--line); background:var(--elevated); color:var(--text); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none;
+    transform:translateY(10px); transition:.25s ease; box-shadow:var(--shadow);
+  }
+  .to-top.show{ opacity:1; pointer-events:auto; transform:none; }
+  .to-top:hover{ border-color:var(--blue); color:var(--blue); transform:translateY(-2px); }
+
+  /* header city selector */
+  .city{ position:relative; }
+  .city-btn{
+    display:flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px;
+    border:1px solid var(--line); background:var(--surface); color:var(--text); cursor:pointer;
+    font-size:0.86rem; font-weight:600; transition:.15s ease;
+  }
+  .city-btn:hover{ border-color:var(--blue); }
+  .city-btn .lvdot{ width:8px; height:8px; border-radius:50%; background:var(--blue); flex:none;
+    box-shadow:0 0 0 0 var(--blue); animation:ping 2.2s ease-out infinite; }
+  @keyframes ping{ 0%{ box-shadow:0 0 0 0 rgba(16,185,129,.5);} 100%{ box-shadow:0 0 0 8px rgba(16,185,129,0);} }
+  .city.open .city-btn .chev{ transform:rotate(180deg); }
+  .city-btn .chev{ transition:transform .2s ease; color:var(--text-dim); }
+  .city-menu{
+    position:absolute; top:calc(100% + 8px); right:0; min-width:210px; background:var(--elevated);
+    border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); padding:6px; display:none; z-index:70;
+  }
+  .city.open .city-menu{ display:block; animation:pop .18s ease; }
+  .city-menu button{
+    display:flex; align-items:center; justify-content:space-between; width:100%; gap:10px;
+    padding:10px 12px; border:none; background:none; color:var(--text); cursor:pointer; border-radius:10px;
+    font-size:0.9rem; text-align:left; transition:.12s ease;
+  }
+  .city-menu button:hover{ background:var(--surface-2); }
+  .city-menu button.on{ color:var(--blue); font-weight:700; }
+  .city-menu button .n{ color:var(--text-dimmer); font-size:0.78rem; font-family:'JetBrains Mono',monospace; }
+  @media (max-width:900px){ .city-btn .cname{ display:none; } }
+
+  /* contact form + newsletter + faq search */
+  .contact-form{ display:grid; gap:14px; max-width:540px; margin-top:8px; }
+  .contact-form .row2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:600px){ .contact-form .row2{ grid-template-columns:1fr; } }
+  .contact-form input, .contact-form textarea{
+    width:100%; padding:13px 15px; border:1px solid var(--line); border-radius:12px;
+    background:var(--surface-2); color:var(--text); font-size:0.95rem; font-family:inherit; transition:.15s ease;
+  }
+  .contact-form textarea{ min-height:118px; resize:vertical; }
+  .contact-form input:focus, .contact-form textarea:focus{ outline:none; border-color:var(--blue); background:var(--surface); box-shadow:0 0 0 3px var(--blue-soft); }
+  .contact-form input::placeholder, .contact-form textarea::placeholder{ color:var(--text-dimmer); }
+  .newsletter{ display:flex; gap:10px; margin-top:14px; max-width:340px; }
+  .newsletter input{ flex:1; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface-2); color:var(--text); font-size:0.9rem; }
+  .newsletter input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft); }
+  .faq-search{ position:relative; max-width:440px; margin-bottom:16px; }
+  .faq-search input{ width:100%; padding:12px 14px 12px 42px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--text); font-size:0.92rem; }
+  .faq-search input:focus{ outline:none; border-color:var(--blue); box-shadow:0 0 0 3px var(--blue-soft); }
+  .faq-search .si{ position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--text-dimmer); display:flex; }
+  .faq-item.hide{ display:none; }
+  .faq-none{ color:var(--text-dim); font-size:0.92rem; padding:10px 2px; display:none; }
+  .faq-none.show{ display:block; }
+</style>
+</head>
+<body>
+
+<svg class="icon-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3.4"/><circle cx="18" cy="17" r="3.4"/><path d="M6 17 10 8h5l2.6 6M9 8h3.5M14 8l-2.5 9"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 8 12 3l9 5v8l-9 5-9-5V8Z"/><path d="M3 8l9 5 9-5M12 13v8"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 14l4-4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Z"/><path d="M8 10h8M8 13h5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6 3h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 12l5 2v4c0 1-.8 2-2 2A16 16 0 0 1 4 6c0-1.2 1-2 2-3Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7-11-7Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.5 1.5M17.6 17.6l1.5 1.5M19.1 4.9l-1.5 1.5M6.4 17.6l-1.5 1.5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5Z"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4V7Z"/><path d="M4 7V5h12M16.5 13h.01"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M4 13h16M12 9v11M12 9S9.5 4.5 7.5 6 12 9 12 9ZM12 9s2.5-4.5 4.5-3S12 9 12 9Z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.2 7l2.6 1.5M17.2 15.5l2.6 1.5M4.2 17l2.6-1.5M17.2 8.5l2.6-1.5"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="8" width="15" height="8" rx="2"/><path d="M21 11v2M6 10v4M9.5 10v4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><path d="M8 18h6a3 3 0 0 0 0-6H10a3 3 0 0 1 0-6h6"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .7-4.4 4.1 1.2 6-5.4-3-5.4 3 1.2-6L3.4 9.3l6-.7L12 3Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 12H3m0 0 3.5-3.5M3 12l3.5 3.5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L18 10l-4-4L4 16v4Z"/><path d="m13 7 4 4"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="m9 4-6 3v13l6-3 6 3 6-3V4l-6 3-6-3Z"/><path d="M9 4v13M15 7v13"/></symbol>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/></symbol>
+</svg>
+
+<div class="fx-bg" aria-hidden="true">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+</div>
+
+<header>
+  <div class="nav">
+    <div class="logo" data-page="home"><span class="bolt"><svg class="ic"><use href="#i-bolt"/></svg></span> ВАТТ</div>
+    <nav class="nav-links" id="navLinks">
+      <a data-page="how">Как это работает</a>
+      <a data-page="fleet">Велосипеды</a>
+      <a data-page="pricing">Тарифы</a>
+      <a data-page="coverage">Город</a>
+      <a data-page="support">Поддержка</a>
+    </nav>
+    <div class="nav-right">
+      <div class="city" id="citySel">
+        <button class="city-btn" id="cityBtn" aria-label="Выбрать город">
+          <span class="lvdot"></span>
+          <span class="cname" id="cityName">Москва</span>
+          <svg class="ic chev" style="width:14px;height:14px"><use href="#i-chev"/></svg>
+        </button>
+        <div class="city-menu" id="cityMenu">
+          <button data-city="Москва" data-n="214" class="on">Москва <span class="n">214 рядом</span></button>
+          <button data-city="Санкт-Петербург" data-n="168">Санкт-Петербург <span class="n">168 рядом</span></button>
+          <button data-city="Казань" data-n="92">Казань <span class="n">92 рядом</span></button>
+          <button data-city="Сочи" data-n="57">Сочи <span class="n">57 рядом</span></button>
+        </div>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Сменить тему"><svg class="ic"><use href="#i-moon" id="themeIconUse"/></svg></button>
+      <button class="nav-login" id="loginBtn" aria-label="Войти в профиль"><svg class="ic"><use href="#i-user"/></svg> <span>Войти</span></button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Меню">☰</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ HOME ============ -->
+<div class="page active" id="page-home">
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-eyebrow"><span class="dot"></span> Сеть заряжена · <span id="heroBikeCount">214</span> велосипедов онлайн в городе <span id="heroCity">Москва</span></div>
+          <h1>Город на <span>электротяге</span>. Байк уже в сети.</h1>
+          <p>Единая сеть электровелосипедов ВАТТ. Находите ближайший на карте, открывайте по QR и платите по минутам. Без доков, без ключей, без залога.</p>
+          <div class="hero-ctas">
+            <button class="btn-primary" onclick="scrollToMap()"><svg class="ic"><use href="#i-pin"/></svg> Найти велосипед рядом</button>
+            <button class="btn-ghost" data-page="how">Как это работает</button>
+          </div>
+        </div>
+
+        <div class="map-card" id="mapCard">
+          <div class="map-head">
+            <div class="t"><span class="pin-ic"><svg class="ic"><use href="#i-map"/></svg></span> Велосипеды рядом с вами</div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="map-refresh" id="mapRefresh" aria-label="Обновить карту"><svg class="ic ic-md"><use href="#i-route"/></svg></button>
+              <div class="live">онлайн</div>
+            </div>
+          </div>
+          <div class="mini-map">
+            <svg viewBox="0 0 320 262" id="miniMapSvg" xmlns="http://www.w3.org/2000/svg">
+              <rect width="320" height="262" class="m-bg"/>
+              <!-- park blob -->
+              <path d="M30,180 q30,-40 70,-30 q40,10 30,50 q-15,40 -60,30 q-45,-10 -40,-50 z" class="m-park"/>
+              <!-- water -->
+              <path d="M210,0 q30,50 10,110 q-15,45 40,60 l60,0 0,-230 z" class="m-water"/>
+              <!-- streets -->
+              <g class="m-street" stroke-width="6" stroke-linecap="round">
+                <path d="M0,70 H320 M0,150 H320 M0,210 H320"/>
+                <path d="M80,0 V262 M180,0 V262 M255,0 V262"/>
+              </g>
+              <g class="m-street2" stroke-width="2">
+                <path d="M0,110 H320 M0,185 H320 M130,0 V262 M40,0 V262"/>
+              </g>
+              <!-- you -->
+              <g class="bike-dot you" data-name="Вы здесь" data-meta="ваше местоположение">
+                <circle class="body" cx="150" cy="140" r="9"/>
+                <circle cx="150" cy="140" r="9" fill="none" stroke="#34d399" stroke-width="2" opacity="0.5"><animate attributeName="r" from="9" to="22" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" from="0.5" to="0" dur="1.8s" repeatCount="indefinite"/></circle>
+              </g>
+              <!-- bikes -->
+              <g class="bike-dot" data-name="Watt City · #A312" data-meta="140 м · заряд 88% · ≈2 мин">
+                <circle class="body" cx="96" cy="96" r="8"/>
+              </g>
+              <g class="bike-dot" data-name="Watt Speed · #S077" data-meta="220 м · заряд 95% · ≈3 мин">
+                <circle class="body" cx="212" cy="112" r="8"/>
+              </g>
+              <g class="bike-dot" data-name="Watt Cargo · #C019" data-meta="310 м · заряд 74% · ≈4 мин">
+                <circle class="body" cx="120" cy="200" r="8"/>
+              </g>
+              <g class="bike-dot" data-name="Watt City · #A188" data-meta="180 м · заряд 91% · ≈2 мин">
+                <circle class="body" cx="238" cy="188" r="8"/>
+              </g>
+              <g class="bike-dot" data-name="Watt Speed · #S131" data-meta="260 м · заряд 82% · ≈3 мин">
+                <circle class="body" cx="66" cy="150" r="8"/>
+              </g>
+            </svg>
+          </div>
+          <div class="map-legend">
+            <span><span class="lg-dot" style="background:var(--blue)"></span> Свободный велосипед</span>
+            <span><span class="lg-dot" style="background:var(--amber)"></span> Вы</span>
+          </div>
+          <div class="map-tip" id="mapTip">Наведите на точку, чтобы увидеть велосипед и расстояние до него.</div>
+        </div>
+      </div>
+
+      <div class="ticker">
+        <div class="ticker-item"><div class="label">Запас хода</div><div class="value accent mono">68 км</div></div>
+        <div class="ticker-item"><div class="label">Макс. скорость</div><div class="value mono">25 км/ч</div></div>
+        <div class="ticker-item"><div class="label">От</div><div class="value mono">9 ₽/мин</div></div>
+        <div class="ticker-item"><div class="label">Станций в городе</div><div class="value mono">340+</div></div>
+      </div>
+    </section>
+
+    <section class="marquee-sec">
+      <div class="marquee">
+        <div class="marquee-track">
+          <div class="marq-item"><img src="https://images.unsplash.com/photo-1753437511069-012aedc8747c?q=80&w=600&auto=format&fit=crop" alt="" loading="lazy"><span>WATT · CITY</span></div>
+          <div class="marq-item"><img src="https://images.unsplash.com/photo-1666359692855-676ac6c8df4c?q=80&w=600&auto=format&fit=crop" alt="" loading="lazy"><span>В ПУТИ</span></div>
+          <div class="marq-item"><img src="https://images.unsplash.com/photo-1780688999276-196babc7a7a8?q=80&w=600&auto=format&fit=crop" alt="" loading="lazy"><span>WATT · CARGO</span></div>
+          <div class="marq-item"><img src="https://images.unsplash.com/photo-1778142919868-528bacace3b5?q=80&w=600&auto=format&fit=crop" alt="" loading="lazy"><span>WATT · SPEED</span></div>
+          <div class="marq-item" aria-hidden="true"><img src="https://images.unsplash.com/photo-1753437511069-012aedc8747c?q=80&w=600&auto=format&fit=crop" alt="" loading="lazy"><span>WATT · CITY</span></div>
+          <div class="marq-item" aria-hidden="true"><img src="https://images.unsplash.com/photo-1666359692855-676ac6c8df4c?q=80&w=600&auto=format&fit=crop" alt="" loading="lazy"><span>В ПУТИ</span></div>
+          <div class="marq-item" aria-hidden="true"><img src="https://images.unsplash.com/photo-1780688999276-196babc7a7a8?q=80&w=600&auto=format&fit=crop" alt="" loading="lazy"><span>WATT · CARGO</span></div>
+          <div class="marq-item" aria-hidden="true"><img src="https://images.unsplash.com/photo-1778142919868-528bacace3b5?q=80&w=600&auto=format&fit=crop" alt="" loading="lazy"><span>WATT · SPEED</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="gallery">
+      <div class="section-head">
+        <div class="eyebrow">Галерея</div>
+        <h2>Сеть в движении</h2>
+        <p>Фото и видео парка ВАТТ. Листайте по точкам-превью ниже.</p>
+      </div>
+      <div class="carousel" id="carousel">
+        <div class="car-frame">
+          <div class="car-badge" id="carBadge"><span class="rd"></span> Фото 1 / 5</div>
+          <div class="car-track" id="carTrack">
+            <div class="car-slide" data-type="photo">
+              <img src="https://images.unsplash.com/photo-1753437511069-012aedc8747c?q=80&w=1400&auto=format&fit=crop" alt="Городской электровелосипед" loading="lazy">
+              <div class="car-shade"></div>
+              <div class="car-cap"><div class="k">Watt City</div><div class="t">Для города и коротких маршрутов</div></div>
+            </div>
+            <div class="car-slide" data-type="photo">
+              <img src="https://images.unsplash.com/photo-1666359692855-676ac6c8df4c?q=80&w=1400&auto=format&fit=crop" alt="Поездка на электровелосипеде" loading="lazy">
+              <div class="car-shade"></div>
+              <div class="car-cap"><div class="k">В пути</div><div class="t">Мотор мягко подхватывает на первом обороте</div></div>
+            </div>
+            <div class="car-slide" data-type="photo">
+              <img src="https://images.unsplash.com/photo-1780688999276-196babc7a7a8?q=80&w=1400&auto=format&fit=crop" alt="Грузовой электровелосипед" loading="lazy">
+              <div class="car-shade"></div>
+              <div class="car-cap"><div class="k">Watt Cargo</div><div class="t">Груз, покупки и поездки с детьми</div></div>
+            </div>
+            <div class="car-slide vid" data-type="video">
+              <video id="carVideo" muted loop playsinline preload="none"
+                     poster="https://images.pexels.com/videos/27921682/bike-phone-holder-cube-ebike-cube-kathmandu-ebike-cycle-path-27921682.jpeg?auto=compress&cs=tinysrgb&w=1400&h=788&fit=crop">
+                <source src="https://videos.pexels.com/video-files/27921682/12264094_1440_2560_25fps.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="car-slide" data-type="photo">
+              <img src="https://images.unsplash.com/photo-1778142919868-528bacace3b5?q=80&w=1400&auto=format&fit=crop" alt="Скоростной электровелосипед" loading="lazy">
+              <div class="car-shade"></div>
+              <div class="car-cap"><div class="k">Watt Speed</div><div class="t">Длинные дистанции и подъёмы без усилий</div></div>
+            </div>
+          </div>
+          <button class="car-arrow prev" id="carPrev" aria-label="Назад"><svg class="ic"><use href="#i-arrow-l"/></svg></button>
+          <button class="car-arrow next" id="carNext" aria-label="Вперёд"><svg class="ic"><use href="#i-arrow-r"/></svg></button>
+        </div>
+        <div class="dots" id="carDots"></div>
+      </div>
+    </section>
+
+    <section id="reviews">
+      <div class="section-head">
+        <div class="eyebrow">Отзывы</div>
+        <h2>Что говорят в городе</h2>
+      </div>
+      <div class="quotes">
+        <div class="quote-card">
+          <p>Пересела с такси на дорогу до работы — доезжаю за 12 минут вместо получаса в пробке, и выходит дешевле.</p>
+          <div class="who"><div class="avatar mono">МК</div><div><div class="name">Марина К.</div><div class="role">поездки на работу</div></div></div>
+        </div>
+        <div class="quote-card">
+          <p>Взял Cargo, чтобы отвезти сына в сад и заскочить в магазин — передняя платформа держит уверенно.</p>
+          <div class="who"><div class="avatar mono">ДС</div><div><div class="name">Денис С.</div><div class="role">поездки с ребёнком</div></div></div>
+        </div>
+        <div class="quote-card">
+          <p>Приехал на выходные, взял дневной пропуск и объехал весь центр без единой пробки.</p>
+          <div class="who"><div class="avatar mono">ЛТ</div><div><div class="name">Лена Т.</div><div class="role">гостья города</div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta">
+      <div class="box">
+        <video class="cta-video" autoplay muted loop playsinline preload="none"
+               poster="https://images.pexels.com/videos/19538617/pexels-photo-19538617.jpeg?auto=compress&cs=tinysrgb&w=1600&h=900&fit=crop">
+          <source src="https://videos.pexels.com/video-files/19538617/19538617-uhd_2560_1440_24fps.mp4" type="video/mp4">
+        </video>
+        <div class="cta-overlay"></div>
+        <div class="cta-content">
+          <h2>Подключитесь к сети ВАТТ</h2>
+          <p>Установите приложение и запустите первую поездку сегодня — байк уже в двух минутах ходьбы.</p>
+          <div class="final-ctas">
+            <button class="btn-primary" onclick="scrollToMap()">Найти велосипед рядом</button>
+            <button class="btn-ghost" data-page="pricing">Смотреть тарифы</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ HOW ============ -->
+<div class="page" id="page-how">
+  <div class="wrap">
+    <section>
+      <div class="section-head">
+        <div class="eyebrow">Протокол поездки</div>
+        <h2 class="page-title">Как это работает</h2>
+        <p>Три шага от экрана телефона до движения. Никаких станций с доком — берёте и оставляете там, где удобно.</p>
+      </div>
+      <div class="stops">
+        <div class="stop">
+          <div class="stop-marker">01</div>
+          <div>
+            <h3>Найдите велосипед на карте</h3>
+            <p>Приложение показывает заряд и расстояние до каждого велосипеда рядом с вами в реальном времени.</p>
+            <div class="stop-meta">≈ 2 мин пешком до ближайшего</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-marker">02</div>
+          <div>
+            <h3>Отсканируйте QR и поезжайте</h3>
+            <p>Замок открывается за секунду. Мотор мягко подхватывает после первого нажатия на педаль.</p>
+            <div class="stop-meta">Разблокировка — за пару секунд</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-marker">03</div>
+          <div>
+            <h3>Завершите поездку в зоне парковки</h3>
+            <p>Приложение подтверждает парковку и сразу показывает итоговую стоимость поездки.</p>
+            <div class="stop-meta">Списание — по факту времени в пути</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-ctas" style="margin-top:36px">
+        <button class="btn-primary" data-page="pricing">Перейти к тарифам</button>
+        <button class="btn-ghost" data-page="home" onclick="scrollToMap()">Открыть карту</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ FLEET ============ -->
+<div class="page" id="page-fleet">
+  <div class="wrap">
+    <section>
+      <div class="section-head">
+        <div class="eyebrow">Парк ВАТТ</div>
+        <h2 class="page-title">Велосипеды</h2>
+        <p>Шесть моделей под любой маршрут. Любую можно арендовать поминутно или выкупить в собственность.</p>
+      </div>
+      <div class="fleet-grid">
+        <div class="bike-card">
+          <div class="bike-photo">
+            <div class="ph-fallback"><svg class="ic" style="width:44px;height:44px"><use href="#i-bike"/></svg></div>
+            <img src="https://images.unsplash.com/photo-1753437511069-012aedc8747c?q=80&w=900&auto=format&fit=crop" alt="Watt City — городской электровелосипед" loading="lazy" onload="this.parentNode.querySelector('.ph-fallback').style.display='none'">
+            <div class="ph-glow"></div>
+            <div class="ph-tag">WATT · CITY</div>
+          </div>
+          <div class="tag">Городской</div>
+          <h3>Watt City</h3>
+          <div class="sub">Для повседневных поездок и коротких маршрутов</div>
+          <div class="bike-specs">
+            <div class="k">Запас хода</div><div class="v">55 км</div>
+            <div class="k">Скорость</div><div class="v">25 км/ч</div>
+            <div class="k">Вес</div><div class="v">22 кг</div>
+            <div class="k">Корзина</div><div class="v">есть</div>
+          </div>
+          <div class="bike-price">9 ₽/мин <span>+ 15 ₽ разблокировка · выкуп от 62 000 ₽</span></div>
+          <div class="bike-actions">
+            <button class="btn-primary rent-btn" data-model="Watt City" data-rate="9" data-unlock="15"><svg class="ic"><use href="#i-pin"/></svg> Арендовать</button>
+            <button class="btn-ghost buy-btn" data-model="Watt City" data-price="62000">Выкупить</button>
+          </div>
+        </div>
+        <div class="bike-card">
+          <div class="bike-photo">
+            <div class="ph-fallback"><svg class="ic" style="width:44px;height:44px"><use href="#i-box"/></svg></div>
+            <img src="https://images.unsplash.com/photo-1780688999276-196babc7a7a8?q=80&w=900&auto=format&fit=crop" alt="Watt Cargo — грузовой электровелосипед" loading="lazy" onload="this.parentNode.querySelector('.ph-fallback').style.display='none'">
+            <div class="ph-glow"></div>
+            <div class="ph-tag">WATT · CARGO</div>
+          </div>
+          <div class="tag">Грузовой</div>
+          <h3>Watt Cargo</h3>
+          <div class="sub">Доставка, покупки, поездки с детьми</div>
+          <div class="bike-specs">
+            <div class="k">Запас хода</div><div class="v">48 км</div>
+            <div class="k">Скорость</div><div class="v">25 км/ч</div>
+            <div class="k">Грузоподъёмность</div><div class="v">80 кг</div>
+            <div class="k">Платформа</div><div class="v">передняя</div>
+          </div>
+          <div class="bike-price">13 ₽/мин <span>+ 15 ₽ разблокировка · выкуп от 86 000 ₽</span></div>
+          <div class="bike-actions">
+            <button class="btn-primary rent-btn" data-model="Watt Cargo" data-rate="13" data-unlock="15"><svg class="ic"><use href="#i-pin"/></svg> Арендовать</button>
+            <button class="btn-ghost buy-btn" data-model="Watt Cargo" data-price="86000">Выкупить</button>
+          </div>
+        </div>
+        <div class="bike-card">
+          <div class="bike-photo">
+            <div class="ph-fallback"><svg class="ic" style="width:44px;height:44px"><use href="#i-gauge"/></svg></div>
+            <img src="https://images.unsplash.com/photo-1778142919868-528bacace3b5?q=80&w=900&auto=format&fit=crop" alt="Watt Speed — скоростной электровелосипед" loading="lazy" onload="this.parentNode.querySelector('.ph-fallback').style.display='none'">
+            <div class="ph-glow"></div>
+            <div class="ph-tag">WATT · SPEED</div>
+          </div>
+          <div class="tag">Скоростной</div>
+          <h3>Watt Speed</h3>
+          <div class="sub">Длинные дистанции и подъёмы без усилий</div>
+          <div class="bike-specs">
+            <div class="k">Запас хода</div><div class="v">80 км</div>
+            <div class="k">Скорость</div><div class="v">32 км/ч</div>
+            <div class="k">Вес</div><div class="v">19 кг</div>
+            <div class="k">Передачи</div><div class="v">8-ступ.</div>
+          </div>
+          <div class="bike-price">14 ₽/мин <span>+ 15 ₽ разблокировка · выкуп от 74 000 ₽</span></div>
+          <div class="bike-actions">
+            <button class="btn-primary rent-btn" data-model="Watt Speed" data-rate="14" data-unlock="15"><svg class="ic"><use href="#i-pin"/></svg> Арендовать</button>
+            <button class="btn-ghost buy-btn" data-model="Watt Speed" data-price="74000">Выкупить</button>
+          </div>
+        </div>
+
+        <div class="bike-card">
+          <div class="bike-photo product">
+            <div class="ph-fallback"><svg class="ic" style="width:44px;height:44px"><use href="#i-bike"/></svg></div>
+            <img src="https://minako.ru/media/cache/product1600x900/elektrovelosiped-minako-u2-pro-30ah-chernyi-6a5a540d1c22d.png?1.2.3" alt="Minako U2 — комфортный электровелосипед" loading="lazy" onload="this.parentNode.querySelector('.ph-fallback').style.display='none'">
+            <div class="ph-glow"></div>
+            <div class="ph-tag">MINAKO · U2</div>
+          </div>
+          <div class="tag">Комфорт</div>
+          <h3>Minako U2</h3>
+          <div class="sub">Мягкая посадка и двойное сиденье для неспешных поездок</div>
+          <div class="bike-specs">
+            <div class="k">Запас хода</div><div class="v">60 км</div>
+            <div class="k">Скорость</div><div class="v">25 км/ч</div>
+            <div class="k">Вес</div><div class="v">26 кг</div>
+            <div class="k">Сиденье</div><div class="v">двойное</div>
+          </div>
+          <div class="bike-price">10 ₽/мин <span>+ 15 ₽ разблокировка · выкуп от 54 000 ₽</span></div>
+          <div class="bike-actions">
+            <button class="btn-primary rent-btn" data-model="Minako U2" data-rate="10" data-unlock="15"><svg class="ic"><use href="#i-pin"/></svg> Арендовать</button>
+            <button class="btn-ghost buy-btn" data-model="Minako U2" data-price="54000">Выкупить</button>
+          </div>
+        </div>
+
+        <div class="bike-card">
+          <div class="bike-photo product">
+            <div class="ph-fallback"><svg class="ic" style="width:44px;height:44px"><use href="#i-gauge"/></svg></div>
+            <img src="https://electrostreet.ru/image/catalog/easyphoto/17792/dantema07444.png" alt="Wenbox U5 — премиальный электровелосипед" loading="lazy" onload="this.parentNode.querySelector('.ph-fallback').style.display='none'">
+            <div class="ph-glow"></div>
+            <div class="ph-tag">WENBOX · U5</div>
+          </div>
+          <div class="tag">Премиум</div>
+          <h3>Wenbox U5</h3>
+          <div class="sub">Подвеска, гидравлические тормоза и большой запас хода</div>
+          <div class="bike-specs">
+            <div class="k">Запас хода</div><div class="v">75 км</div>
+            <div class="k">Скорость</div><div class="v">28 км/ч</div>
+            <div class="k">Вес</div><div class="v">24 кг</div>
+            <div class="k">Подвеска</div><div class="v">есть</div>
+          </div>
+          <div class="bike-price">12 ₽/мин <span>+ 15 ₽ разблокировка · выкуп от 72 000 ₽</span></div>
+          <div class="bike-actions">
+            <button class="btn-primary rent-btn" data-model="Wenbox U5" data-rate="12" data-unlock="15"><svg class="ic"><use href="#i-pin"/></svg> Арендовать</button>
+            <button class="btn-ghost buy-btn" data-model="Wenbox U5" data-price="72000">Выкупить</button>
+          </div>
+        </div>
+
+        <div class="bike-card">
+          <div class="bike-photo product">
+            <div class="ph-fallback"><svg class="ic" style="width:44px;height:44px"><use href="#i-bolt"/></svg></div>
+            <img src="https://giroskutershop.ru/images/card/elektrovelosiped-wenbox-monster-winter-2_630.jpg" alt="Wenbox Monster — внедорожный электровелосипед" loading="lazy" onload="this.parentNode.querySelector('.ph-fallback').style.display='none'">
+            <div class="ph-glow"></div>
+            <div class="ph-tag">WENBOX · MONSTER</div>
+          </div>
+          <div class="tag">Внедорожный</div>
+          <h3>Wenbox Monster</h3>
+          <div class="sub">Мощный мотор и фэт-шины — уверенно на любом покрытии</div>
+          <div class="bike-specs">
+            <div class="k">Запас хода</div><div class="v">95 км</div>
+            <div class="k">Скорость</div><div class="v">32 км/ч</div>
+            <div class="k">Мотор</div><div class="v">750 Вт</div>
+            <div class="k">Шины</div><div class="v">фэт</div>
+          </div>
+          <div class="bike-price">16 ₽/мин <span>+ 15 ₽ разблокировка · выкуп от 98 000 ₽</span></div>
+          <div class="bike-actions">
+            <button class="btn-primary rent-btn" data-model="Wenbox Monster" data-rate="16" data-unlock="15"><svg class="ic"><use href="#i-pin"/></svg> Арендовать</button>
+            <button class="btn-ghost buy-btn" data-model="Wenbox Monster" data-price="98000">Выкупить</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ PRICING + CALCULATORS ============ -->
+<div class="page" id="page-pricing">
+  <div class="wrap">
+    <section>
+      <div class="section-head">
+        <div class="eyebrow">Тарифы</div>
+        <h2 class="page-title">Платите за то, что едете</h2>
+        <p>Прозрачная тарификация по минутам. Без залога, подписку можно отменить в любой момент.</p>
+      </div>
+      <div class="current-plan-bar" id="currentPlanBar">
+        <svg class="ic ic-md"><use href="#i-check"/></svg>
+        <span>Активный тариф:</span> <b id="currentPlanName">Абонемент на месяц</b>
+      </div>
+      <div class="price-grid">
+        <div class="price-card">
+          <h3>Разовая поездка</h3>
+          <div class="amount">9 ₽<span> /мин</span></div>
+          <ul>
+            <li>Без обязательств</li>
+            <li>Разблокировка — 15 ₽</li>
+            <li>Подходит для редких поездок</li>
+          </ul>
+          <button class="btn-ghost plan-btn" data-plan="Разовая поездка">Выбрать</button>
+        </div>
+        <div class="price-card featured">
+          <div class="badge">Популярный</div>
+          <h3>Абонемент на месяц</h3>
+          <div class="amount">790 ₽<span> /мес</span></div>
+          <ul>
+            <li>Разблокировка бесплатно</li>
+            <li>6 ₽/мин на все велосипеды</li>
+            <li>Первые 10 минут — бесплатно</li>
+          </ul>
+          <button class="btn-primary plan-btn" data-plan="Абонемент на месяц">Оформить</button>
+        </div>
+        <div class="price-card">
+          <h3>Дневной пропуск</h3>
+          <div class="amount">490 ₽<span> /день</span></div>
+          <ul>
+            <li>Безлимитные поездки до 45 мин</li>
+            <li>Удобно для гостей города</li>
+            <li>Активация в приложении</li>
+          </ul>
+          <button class="btn-ghost plan-btn" data-plan="Дневной пропуск">Выбрать</button>
+        </div>
+      </div>
+    </section>
+
+    <section style="padding-top:16px">
+      <div class="section-head">
+        <div class="eyebrow">Калькуляторы</div>
+        <h2>Рассчитайте свою стоимость</h2>
+        <p>Двигайте ползунки — суммы пересчитываются в реальном времени.</p>
+      </div>
+      <div class="calc-grid">
+        <!-- RENTAL -->
+        <div class="calc">
+          <h3><span class="calc-ic"><svg class="ic ic-md"><use href="#i-clock"/></svg></span> Калькулятор аренды</h3>
+          <div class="calc-sub">Сколько выйдет поездка или день на велосипеде.</div>
+
+          <div class="seg" id="rentTariff">
+            <button class="on" data-rate="9" data-unlock="15" data-free="0">Поминутно</button>
+            <button data-rate="6" data-unlock="0" data-free="10">Абонемент</button>
+            <button data-rate="0" data-unlock="0" data-free="45" data-day="490">Пропуск</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="lab"><span class="name">Минут за поездку</span><span class="val" id="rentMinVal">20 мин</span></div>
+            <input type="range" id="rentMin" min="5" max="120" step="5" value="20">
+          </div>
+          <div class="slider-row">
+            <div class="lab"><span class="name">Поездок в день</span><span class="val" id="rentTripsVal">2</span></div>
+            <input type="range" id="rentTrips" min="1" max="8" step="1" value="2">
+          </div>
+          <div class="slider-row">
+            <div class="lab"><span class="name">Дней в месяц</span><span class="val" id="rentDaysVal">20</span></div>
+            <input type="range" id="rentDays" min="1" max="30" step="1" value="20">
+          </div>
+
+          <div class="calc-out">
+            <div class="row"><span>Стоимость одной поездки</span><span class="rv" id="rentPerTrip">—</span></div>
+            <div class="row"><span>В день</span><span class="rv" id="rentPerDay">—</span></div>
+            <div class="calc-total">
+              <span class="lbl">В месяц</span>
+              <span class="num" id="rentTotal">0 <span>₽</span></span>
+            </div>
+            <div class="calc-note" id="rentNote"></div>
+          </div>
+        </div>
+
+        <!-- BUYOUT -->
+        <div class="calc">
+          <h3><span class="calc-ic"><svg class="ic ic-md"><use href="#i-bike"/></svg></span> Калькулятор выкупа транспорта</h3>
+          <div class="calc-sub">Постепенный выкуп велосипеда в собственность — часть платежей идёт в счёт покупки.</div>
+
+          <div class="seg" id="buyModel">
+            <button class="on" data-model="Watt City" data-price="62000">Watt City</button>
+            <button data-model="Watt Cargo" data-price="86000">Watt Cargo</button>
+            <button data-model="Watt Speed" data-price="74000">Watt Speed</button>
+            <button data-model="Minako U2" data-price="54000">Minako U2</button>
+            <button data-model="Wenbox U5" data-price="72000">Wenbox U5</button>
+            <button data-model="Wenbox Monster" data-price="98000">Wenbox Monster</button>
+          </div>
+
+          <div class="slider-row">
+            <div class="lab"><span class="name">Первый взнос</span><span class="val" id="buyDownVal">15%</span></div>
+            <input type="range" id="buyDown" min="0" max="50" step="5" value="15">
+          </div>
+          <div class="slider-row">
+            <div class="lab"><span class="name">Срок выкупа</span><span class="val" id="buyTermVal">12 мес</span></div>
+            <input type="range" id="buyTerm" min="6" max="36" step="6" value="12">
+          </div>
+
+          <div class="calc-out">
+            <div class="row"><span>Стоимость велосипеда</span><span class="rv" id="buyPrice">—</span></div>
+            <div class="row"><span>Первый взнос</span><span class="rv" id="buyDownSum">—</span></div>
+            <div class="row"><span>Остаток к выкупу</span><span class="rv" id="buyRest">—</span></div>
+            <div class="calc-total">
+              <span class="lbl">Платёж в месяц</span>
+              <span class="num" id="buyMonthly">0 <span>₽/мес</span></span>
+            </div>
+            <div class="calc-note">После последнего платежа велосипед переходит в вашу собственность. Обслуживание входит в стоимость на весь срок.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ COVERAGE ============ -->
+<div class="page" id="page-coverage">
+  <div class="wrap">
+    <section>
+      <div class="coverage">
+        <div>
+          <div class="eyebrow">Покрытие сети</div>
+          <h2 class="page-title">Город · <span id="covCity">Москва</span></h2>
+          <p style="color:var(--text-dim); margin-top:14px; max-width:440px;">Сеть ВАТТ покрывает <span id="covCity2">Москву</span> целиком — от центра до окраин. Смените город в шапке, чтобы увидеть парк и маршруты другого города.</p>
+          <div class="coverage-stats">
+            <div class="coverage-stat"><div class="num mono" id="covZones">340+</div><div class="label">зон парковки</div></div>
+            <div class="coverage-stat"><div class="num mono" id="covFleet">2 100</div><div class="label">велосипедов в парке</div></div>
+            <div class="coverage-stat"><div class="num mono" id="covAvg">4 мин</div><div class="label">среднее время до ближайшего</div></div>
+          </div>
+        </div>
+        <div class="map-box">
+          <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" class="m-bg"/>
+            <path d="M250,0 q40,70 10,140 q-20,55 50,80 l90,0 0,-300 z" class="m-water"/>
+            <path d="M30,220 q40,-50 90,-35 q50,15 35,65 q-20,45 -75,30 q-55,-15 -50,-60 z" class="m-park"/>
+            <g class="m-street" stroke-width="5" stroke-linecap="round">
+              <path d="M0,70 H400 M0,150 H400 M0,230 H400"/>
+              <path d="M90,0 V300 M210,0 V300 M320,0 V300"/>
+            </g>
+            <g stroke="var(--blue)" stroke-width="3" fill="none" opacity="0.85" stroke-linecap="round" stroke-dasharray="2 8">
+              <path d="M40,240 C90,180 130,200 170,150 C210,100 260,110 330,50"/>
+            </g>
+            <g>
+              <circle cx="40" cy="240" r="6" class="station"/>
+              <circle cx="170" cy="150" r="6" class="station"/>
+              <circle cx="330" cy="50" r="6" class="station"/>
+              <circle cx="250" cy="200" r="6" class="station"/>
+              <circle cx="120" cy="80" r="6" class="station"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:64px;">
+        <div class="eyebrow">Маршруты</div>
+        <h2>Туристический маршрут</h2>
+        <p>Готовый маршрут на электровелосипеде с остановками у главных достопримечательностей. Меняется вместе с городом.</p>
+      </div>
+      <div class="route-card">
+        <div class="route-top">
+          <div>
+            <div class="route-name" id="routeName">Золотое кольцо центра</div>
+            <div class="route-meta"><svg class="ic ic-md"><use href="#i-route"/></svg> <span id="routeDist">14 км</span> · <span id="routeDur">≈ 1.5 ч</span> · <span id="routeStops">5</span> остановок</div>
+          </div>
+          <button class="btn-primary" id="routeGo"><svg class="ic"><use href="#i-pin"/></svg> Проложить</button>
+        </div>
+        <div class="route-sights" id="routeSights"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ SUPPORT ============ -->
+<div class="page" id="page-support">
+  <div class="wrap">
+    <section>
+      <div class="section-head">
+        <div class="eyebrow">Поддержка</div>
+        <h2 class="page-title">Мы на связи 24/7</h2>
+        <p>Не завёлся мотор или вопрос по оплате? Ответим быстро.</p>
+      </div>
+      <div class="support-cards">
+        <div class="support-card">
+          <div class="sic"><svg class="ic ic-lg"><use href="#i-chat"/></svg></div>
+          <h3>Чат в приложении</h3>
+          <p>Среднее время ответа — меньше двух минут в любое время суток.</p>
+          <a>Открыть чат →</a>
+        </div>
+        <div class="support-card">
+          <div class="sic"><svg class="ic ic-lg"><use href="#i-phone"/></svg></div>
+          <h3>Горячая линия</h3>
+          <p>8 800 350-92-40 — звонок по России бесплатный.</p>
+          <a>Позвонить →</a>
+        </div>
+        <div class="support-card">
+          <div class="sic"><svg class="ic ic-lg"><use href="#i-mail"/></svg></div>
+          <h3>Почта</h3>
+          <p>help@watt-bike.ru — для документов и обращений.</p>
+          <a>Написать →</a>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:56px;">
+        <div class="eyebrow">Сервис</div>
+        <h2>Сервисные центры · <span id="svcCity">Москва</span></h2>
+        <p>Диагностика, ремонт и обслуживание по гарантии. Выберите город в шапке — карта обновится.</p>
+      </div>
+      <div class="svc-wrap">
+        <div class="svc-map" id="svcMap">
+          <svg viewBox="0 0 400 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="400" height="300" class="m-bg"/>
+            <path d="M250,0 q40,70 10,140 q-20,55 50,80 l90,0 0,-300 z" class="m-water"/>
+            <path d="M30,215 q40,-50 90,-35 q50,15 35,65 q-20,45 -75,30 q-55,-15 -50,-60 z" class="m-park"/>
+            <g class="m-street" stroke-width="5" stroke-linecap="round">
+              <path d="M0,70 H400 M0,150 H400 M0,230 H400"/>
+              <path d="M90,0 V300 M210,0 V300 M320,0 V300"/>
+            </g>
+            <g class="m-street2" stroke-width="2"><path d="M0,110 H400 M0,190 H400 M150,0 V300 M260,0 V300"/></g>
+          </svg>
+          <div class="svc-pins" id="svcPins"></div>
+        </div>
+        <div class="svc-list" id="svcList"></div>
+      </div>
+
+      <h3 style="font-size:1.3rem; margin:56px 0 18px;">Частые вопросы</h3>
+      <div class="faq-search">
+        <span class="si"><svg class="ic ic-md"><use href="#i-search"/></svg></span>
+        <input type="search" id="faqSearch" placeholder="Поиск по вопросам…" aria-label="Поиск по вопросам">
+      </div>
+      <div class="faq" id="faqList">
+        <details class="faq-item"><summary>Что делать, если велосипед не разблокируется?</summary><p>Проверьте связь и попробуйте отсканировать QR ещё раз. Если замок не открывается, нажмите «Сообщить о проблеме» в приложении — мы разблокируем велосипед удалённо или предложим другой рядом.</p></details>
+        <details class="faq-item"><summary>Где можно оставить велосипед?</summary><p>В любой отмеченной на карте зоне парковки. Приложение подсветит ближайшую свободную зону перед завершением поездки.</p></details>
+        <details class="faq-item"><summary>Списывается ли плата за паузу?</summary><p>Да, во время поездки тариф идёт даже на паузе, но по сниженной ставке. Точную ставку видно на экране поездки.</p></details>
+        <details class="faq-item"><summary>Нужен ли залог?</summary><p>Нет. Мы не берём залог ни на одном тарифе — оплата только за фактическое время в пути или по абонементу.</p></details>
+        <details class="faq-item"><summary>Как пополнить баланс?</summary><p>В личном кабинете на вкладке «Обзор» или «Платежи» — быстрые кнопки пополнения и привязка карты.</p></details>
+        <details class="faq-item"><summary>Можно ли выкупить велосипед?</summary><p>Да. На странице «Тарифы» есть калькулятор выкупа: первый взнос, срок и ежемесячный платёж. После последнего платежа велосипед ваш.</p></details>
+      </div>
+      <div class="faq-none" id="faqNone">Ничего не найдено. Попробуйте другой запрос или напишите нам.</div>
+
+      <h3 style="font-size:1.3rem; margin:44px 0 8px;">Написать нам</h3>
+      <p style="color:var(--text-dim); margin-bottom:16px;">Ответим на почту в течение рабочего дня.</p>
+      <form class="contact-form" id="contactForm">
+        <div class="row2">
+          <input type="text" id="cfName" placeholder="Имя" required>
+          <input type="email" id="cfEmail" placeholder="Электронная почта" required>
+        </div>
+        <textarea id="cfMsg" placeholder="Ваш вопрос или сообщение…" required></textarea>
+        <button type="submit" class="btn-primary" style="justify-self:start"><svg class="ic"><use href="#i-send"/></svg> Отправить</button>
+      </form>
+    </section>
+  </div>
+</div>
+
+<!-- ============ TERMS ============ -->
+<div class="page" id="page-terms">
+  <div class="wrap">
+    <section>
+      <div class="section-head">
+        <div class="eyebrow">Документы</div>
+        <h2 class="page-title">Правила использования</h2>
+      </div>
+      <div class="legal">
+        <p class="updated">Обновлено 1 июля 2026 года</p>
+        <h3>1. Общие условия</h3>
+        <p>Сервис ВАТТ предоставляет краткосрочную аренду электровелосипедов. Регистрируясь в приложении, вы подтверждаете, что вам исполнилось 18 лет и вы ознакомились с настоящими правилами.</p>
+        <h3>2. Поездка</h3>
+        <ul>
+          <li>Соблюдайте ПДД и двигайтесь по велодорожкам, где они есть.</li>
+          <li>Не перевозите пассажиров сверх допустимой нагрузки велосипеда.</li>
+          <li>Используйте шлем — мы рекомендуем его на всех тарифах.</li>
+        </ul>
+        <h3>3. Парковка и завершение</h3>
+        <p>Завершайте поездку только в отмеченных зонах. Оставленный вне зоны велосипед может повлечь дополнительную плату за перемещение.</p>
+        <h3>4. Оплата</h3>
+        <p>Стоимость рассчитывается по выбранному тарифу и списывается с привязанной карты после завершения поездки. Абонемент продлевается автоматически и может быть отменён в любой момент.</p>
+        <h3>5. Ответственность</h3>
+        <p>Пользователь несёт ответственность за сохранность велосипеда во время поездки. О повреждениях или ДТП необходимо сообщать через поддержку немедленно.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ PRIVACY ============ -->
+<div class="page" id="page-privacy">
+  <div class="wrap">
+    <section>
+      <div class="section-head">
+        <div class="eyebrow">Документы</div>
+        <h2 class="page-title">Конфиденциальность</h2>
+      </div>
+      <div class="legal">
+        <p class="updated">Обновлено 1 июля 2026 года</p>
+        <p>Мы уважаем ваши данные и собираем только то, что нужно для работы сервиса.</p>
+        <h3>Какие данные мы собираем</h3>
+        <ul>
+          <li>Контактные данные: имя, телефон, адрес электронной почты.</li>
+          <li>Данные о поездках: маршрут, время и стоимость — для расчёта оплаты.</li>
+          <li>Геолокацию — только когда приложение открыто, чтобы показать велосипеды рядом.</li>
+        </ul>
+        <h3>Как мы используем данные</h3>
+        <p>Данные нужны для предоставления сервиса, расчёта оплаты, поддержки и повышения безопасности поездок. Мы не продаём ваши данные третьим лицам.</p>
+        <h3>Хранение и защита</h3>
+        <p>Данные хранятся на защищённых серверах и передаются по шифрованным каналам. Платёжные реквизиты обрабатывает сертифицированный платёжный провайдер — мы не храним номера карт.</p>
+        <h3>Ваши права</h3>
+        <p>Вы можете запросить копию своих данных или их удаление, написав на privacy@watt-bike.ru. Мы ответим в течение 30 дней.</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ PROFILE ============ -->
+<div class="page" id="page-profile">
+  <div class="wrap">
+    <section>
+      <div class="section-head" style="margin-bottom:24px">
+        <div class="eyebrow">Профиль</div>
+        <h2 class="page-title">Личный кабинет</h2>
+      </div>
+      <div class="profile-head">
+        <div class="profile-av" id="profAv">И</div>
+        <div class="who">
+          <div class="nm" id="profName">Иван Дорохов</div>
+          <div class="em" id="profEmail">microsoft999777@gmail.com</div>
+        </div>
+        <div class="plan-badge"><svg class="ic"><use href="#i-check"/></svg> <span id="profPlanBadgeText">Абонемент</span></div>
+      </div>
+
+      <div class="prof-tabs" id="profTabs">
+        <button class="prof-tab active" data-tab="overview"><svg class="ic ic-md"><use href="#i-gauge"/></svg> Обзор</button>
+        <button class="prof-tab" data-tab="trips"><svg class="ic ic-md"><use href="#i-route"/></svg> Поездки</button>
+        <button class="prof-tab" data-tab="payments"><svg class="ic ic-md"><use href="#i-wallet"/></svg> Платежи</button>
+        <button class="prof-tab" data-tab="settings"><svg class="ic ic-md"><use href="#i-gear"/></svg> Настройки</button>
+      </div>
+
+      <!-- OVERVIEW -->
+      <div class="prof-panel active" data-panel="overview">
+        <div class="ride-card" id="rideCard">
+          <div class="ride-idle" id="rideIdle">
+            <div class="ride-ic"><svg class="ic ic-lg"><use href="#i-bike"/></svg></div>
+            <div style="flex:1">
+              <div class="rc-t">Нет активной поездки</div>
+              <div class="rc-s">Ближайший велосипед — в 2 минутах ходьбы.</div>
+            </div>
+            <button class="btn-primary" id="startRideBtn"><svg class="ic"><use href="#i-pin"/></svg> Начать поездку</button>
+          </div>
+          <div class="ride-live" id="rideLive" style="display:none">
+            <div class="ride-ic live"><svg class="ic ic-lg"><use href="#i-bolt"/></svg></div>
+            <div style="flex:1">
+              <div class="rc-t">Поездка идёт · <span id="rideBike">Watt City · #A312</span></div>
+              <div class="rc-s"><span id="rideTimer">00:00</span> · <span id="rideCost">15 ₽</span> · заряд 88%</div>
+            </div>
+            <button class="btn-ghost" id="endRideBtn">Завершить</button>
+          </div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="pstat"><div class="n" id="statCount">142</div><div class="l">поездок всего</div></div>
+          <div class="pstat"><div class="n" id="statKm">918 км</div><div class="l">пройдено</div></div>
+          <div class="pstat"><div class="n" id="statHours">27 ч</div><div class="l">в седле</div></div>
+          <div class="pstat"><div class="n" id="statCo2">41 кг</div><div class="l">CO₂ сэкономлено</div></div>
+        </div>
+
+        <div class="prof-grid2">
+          <div class="pcard wallet">
+            <div class="pcard-h"><span class="pcard-t"><svg class="ic ic-md"><use href="#i-wallet"/></svg> Баланс</span></div>
+            <div class="wallet-sum"><span id="balanceVal">340</span> <span class="cur">₽</span></div>
+            <div class="topup">
+              <span>Пополнить:</span>
+              <button class="chip" data-add="100">+100</button>
+              <button class="chip" data-add="300">+300</button>
+              <button class="chip" data-add="500">+500</button>
+            </div>
+          </div>
+          <div class="pcard">
+            <div class="pcard-h"><span class="pcard-t"><svg class="ic ic-md"><use href="#i-star"/></svg> Ваш тариф</span></div>
+            <div class="plan-now" id="profPlanName">Абонемент на месяц</div>
+            <div class="plan-sub">Следующее списание — 1 августа, 790 ₽</div>
+            <button class="btn-ghost" data-page="pricing" style="margin-top:14px"><svg class="ic"><use href="#i-route"/></svg> Сменить тариф</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRIPS -->
+      <div class="prof-panel" data-panel="trips">
+        <div class="trips" id="tripsList">
+          <div class="trip"><div class="tic"><svg class="ic ic-md"><use href="#i-bike"/></svg></div><div class="info"><div class="r">Watt City · #A312</div><div class="d">Сегодня, 08:42 · 18 мин · 4.2 км</div></div><div class="cost">108 ₽</div></div>
+          <div class="trip"><div class="tic"><svg class="ic ic-md"><use href="#i-gauge"/></svg></div><div class="info"><div class="r">Watt Speed · #S077</div><div class="d">Вчера, 19:10 · 26 мин · 7.8 км</div></div><div class="cost">156 ₽</div></div>
+          <div class="trip"><div class="tic"><svg class="ic ic-md"><use href="#i-box"/></svg></div><div class="info"><div class="r">Watt Cargo · #C019</div><div class="d">27 июля, 12:05 · 34 мин · 6.1 км</div></div><div class="cost">0 ₽ · абонемент</div></div>
+          <div class="trip"><div class="tic"><svg class="ic ic-md"><use href="#i-bike"/></svg></div><div class="info"><div class="r">Watt City · #A188</div><div class="d">26 июля, 09:30 · 14 мин · 3.5 км</div></div><div class="cost">84 ₽</div></div>
+          <div class="trip"><div class="tic"><svg class="ic ic-md"><use href="#i-gauge"/></svg></div><div class="info"><div class="r">Watt Speed · #S204</div><div class="d">24 июля, 18:20 · 22 мин · 6.9 км</div></div><div class="cost">132 ₽</div></div>
+        </div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div class="prof-panel" data-panel="payments">
+        <div class="pcard" style="margin-bottom:16px">
+          <div class="pcard-h"><span class="pcard-t"><svg class="ic ic-md"><use href="#i-card"/></svg> Способы оплаты</span></div>
+          <div class="pay-row"><span class="pay-brand">VISA</span><span class="pay-num">•••• 4242</span><span class="pay-def">по умолчанию</span></div>
+          <div class="pay-row"><span class="pay-brand">MIR</span><span class="pay-num">•••• 8815</span><button class="pay-link" data-toast="Карта выбрана по умолчанию">сделать основной</button></div>
+          <button class="btn-ghost" id="addCardBtn" style="margin-top:14px"><svg class="ic"><use href="#i-plus"/></svg> Добавить карту</button>
+        </div>
+        <div class="pcard">
+          <div class="pcard-h"><span class="pcard-t"><svg class="ic ic-md"><use href="#i-wallet"/></svg> История списаний</span></div>
+          <div class="pay-hist"><span>Поездка · Watt City #A312</span><span class="mono">−108 ₽</span></div>
+          <div class="pay-hist"><span>Пополнение баланса</span><span class="mono pos">+500 ₽</span></div>
+          <div class="pay-hist"><span>Абонемент на месяц</span><span class="mono">−790 ₽</span></div>
+          <div class="pay-hist"><span>Поездка · Watt Speed #S077</span><span class="mono">−156 ₽</span></div>
+        </div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="prof-panel" data-panel="settings">
+        <div class="pcard" style="margin-bottom:16px">
+          <div class="pcard-h"><span class="pcard-t"><svg class="ic ic-md"><use href="#i-user"/></svg> Личные данные</span></div>
+          <div class="field"><label>Имя</label><input type="text" id="setName" value="Иван Дорохов"></div>
+          <div class="field"><label>Электронная почта</label><input type="email" id="setEmail" value="microsoft999777@gmail.com"></div>
+          <div class="field"><label>Телефон</label><input type="tel" id="setPhone" placeholder="+7 900 000-00-00"></div>
+          <button class="btn-primary" id="saveSettings"><svg class="ic"><use href="#i-check"/></svg> Сохранить</button>
+        </div>
+        <div class="pcard" style="margin-bottom:16px">
+          <div class="pcard-h"><span class="pcard-t"><svg class="ic ic-md"><use href="#i-chat"/></svg> Уведомления</span></div>
+          <label class="toggle-row"><span>Пуш о завершении поездки</span><span class="toggle on" data-toggle></span></label>
+          <label class="toggle-row"><span>Акции и промокоды</span><span class="toggle" data-toggle></span></label>
+          <label class="toggle-row"><span>Чек на почту</span><span class="toggle on" data-toggle></span></label>
+        </div>
+        <div class="pcard ref-box">
+          <div class="pcard-h"><span class="pcard-t"><svg class="ic ic-md"><use href="#i-gift"/></svg> Пригласи друга</span></div>
+          <div class="ref-sub">Друг получит 200 ₽, вы — 200 ₽ после его первой поездки.</div>
+          <div class="ref-code"><span class="mono" id="refCode">WATT-IVAN-26</span><button class="btn-ghost" id="copyRef">Скопировать</button></div>
+        </div>
+        <div class="hero-ctas" style="margin-top:22px">
+          <button class="btn-ghost" id="logoutBtn"><svg class="ic"><use href="#i-logout"/></svg> Выйти из профиля</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <div class="logo" data-page="home"><span class="bolt"><svg class="ic"><use href="#i-bolt"/></svg></span> ВАТТ</div>
+        <p style="color:var(--text-dim); font-size:0.88rem; margin-top:12px; max-width:260px;">Сеть электровелосипедов в вашем городе. Подпишитесь на новости и промокоды.</p>
+        <form class="newsletter" id="newsForm">
+          <input type="email" id="newsEmail" placeholder="you@example.com" aria-label="Электронная почта" required>
+          <button type="submit" class="btn-primary" style="padding:12px 18px"><svg class="ic"><use href="#i-send"/></svg></button>
+        </form>
+      </div>
+      <div class="footer-links">
+        <a data-page="how">Как это работает</a>
+        <a data-page="fleet">Велосипеды</a>
+        <a data-page="pricing">Тарифы</a>
+        <a data-page="coverage">Город</a>
+        <a data-page="support">Поддержка</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 ВАТТ. Прокат электровелосипедов.</span>
+      <span><a data-page="terms">Правила использования</a> · <a data-page="privacy">Конфиденциальность</a></span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="Наверх"><svg class="ic"><use href="#i-up"/></svg></button>
+
+<div class="toast" id="toast"><span class="tk"><svg class="ic"><use href="#i-check"/></svg></span><span id="toastMsg"></span></div>
+
+<!-- ============ LOGIN MODAL ============ -->
+<div class="modal-back" id="loginModal">
+  <div class="modal">
+    <div class="mh">
+      <h3 id="modalTitle">Вход в профиль</h3>
+      <button class="close" id="modalClose">×</button>
+    </div>
+    <p class="mp" id="modalSub">Войдите, чтобы видеть свои поездки, баланс и тариф.</p>
+    <form id="loginForm">
+      <div class="field" id="nameField" style="display:none">
+        <label>Имя</label>
+        <input type="text" id="inpName" placeholder="Как вас зовут" autocomplete="name">
+      </div>
+      <div class="field">
+        <label>Электронная почта</label>
+        <input type="email" id="inpEmail" placeholder="you@example.com" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label>Пароль</label>
+        <input type="password" id="inpPass" placeholder="••••••••" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-primary" id="submitBtn">Войти</button>
+    </form>
+    <div class="alt" id="switchWrap">Ещё нет аккаунта? <a id="switchMode">Зарегистрироваться</a></div>
+  </div>
+</div>
+
+<script>
+  /* Shared app state (ride / balance bridge between map and profile) */
+  const WATT = {};
+
+  /* ---------- Tab navigation ---------- */
+  const pages = document.querySelectorAll('.page');
+  const navLinkEls = Array.from(document.querySelectorAll('.nav-links a'));
+  const navLinks = document.getElementById('navLinks');
+  const menuToggle = document.getElementById('menuToggle');
+
+  function showPage(id){
+    pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + id));
+    navLinkEls.forEach(l => l.classList.toggle('active', l.dataset.page === id));
+    window.scrollTo({ top:0, behavior:'smooth' });
+    navLinks.classList.remove('open');
+    const tp = document.getElementById('page-' + id);
+    if(tp) tp.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  }
+
+  document.body.addEventListener('click', e => {
+    const el = e.target.closest('[data-page]');
+    if(!el) return;
+    const id = el.dataset.page;
+    if(id === 'profile' && !loggedIn){ openModal(); return; }
+    showPage(id);
+  });
+
+  menuToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+
+  function scrollToMap(){
+    showPage('home');
+    setTimeout(() => {
+      document.getElementById('mapCard').scrollIntoView({ behavior:'smooth', block:'center' });
+      selectNearest();
+    }, 140);
+  }
+
+  /* ---------- Functional nearby map ---------- */
+  const mapTip = document.getElementById('mapTip');
+  const bikeDots = Array.from(document.querySelectorAll('.bike-dot')).filter(d => !d.classList.contains('you'));
+  let selectedDot = null;
+  const mapDefaultTip = 'Наведите на точку или выберите велосипед, чтобы поехать.';
+
+  function bikeRate(name){
+    if(name.indexOf('Speed') > -1) return { rate:14, unlock:15 };
+    if(name.indexOf('Cargo') > -1) return { rate:13, unlock:15 };
+    return { rate:9, unlock:15 };
+  }
+  function distOf(dot){ const m = (dot.dataset.meta||'').match(/(\d+)\s*м/); return m ? +m[1] : 9999; }
+
+  function renderTip(dot, selected){
+    if(!dot){ mapTip.innerHTML = mapDefaultTip; return; }
+    let html = '<b>' + dot.dataset.name + '</b><br>' + dot.dataset.meta;
+    if(selected){
+      html += '<div class="mt-actions">' +
+        '<button class="mini-btn" data-go><svg class="ic"><use href="#i-pin"/></svg> Поехать</button>' +
+        '<button class="mini-btn ghost" data-book>Забронировать</button></div>';
+    }
+    mapTip.innerHTML = html;
+    const go = mapTip.querySelector('[data-go]');
+    if(go) go.addEventListener('click', () => rideFromDot(dot));
+    const bk = mapTip.querySelector('[data-book]');
+    if(bk) bk.addEventListener('click', () => showToast('Велосипед забронирован на 10 минут — успейте дойти!'));
+  }
+  function selectDot(dot){
+    if(selectedDot) selectedDot.classList.remove('sel');
+    selectedDot = dot; dot.classList.add('sel');
+    renderTip(dot, true);
+  }
+  function rideFromDot(dot){
+    const name = dot.dataset.name, r = bikeRate(name);
+    if(!loggedIn){
+      pendingRide = { bike:name, rate:r.rate, unlock:r.unlock, dot:dot };
+      openModal();
+      showToast('Войдите, чтобы начать поездку');
+      return;
+    }
+    startRideFromMap(name, r.rate, r.unlock, dot);
+  }
+  function startRideFromMap(name, rate, unlock, dot){
+    if(dot){ dot.classList.add('taken'); dot.classList.remove('sel'); }
+    selectedDot = null; renderTip(null, false);
+    if(WATT.beginRide) WATT.beginRide(name, rate, unlock);
+  }
+  function selectNearest(){
+    const avail = bikeDots.filter(d => !d.classList.contains('taken'));
+    if(!avail.length){ showToast('Свободных велосипедов рядом нет — обновите карту'); return; }
+    avail.sort((a,b) => distOf(a) - distOf(b));
+    selectDot(avail[0]);
+  }
+  bikeDots.forEach(dot => {
+    dot.addEventListener('mouseenter', () => { if(!selectedDot) renderTip(dot, false); });
+    dot.addEventListener('mouseleave', () => { if(!selectedDot) renderTip(null, false); });
+    dot.addEventListener('click', () => selectDot(dot));
+  });
+  const mapRefresh = document.getElementById('mapRefresh');
+  if(mapRefresh) mapRefresh.addEventListener('click', () => {
+    bikeDots.forEach(d => {
+      d.classList.remove('taken');
+      const charge = 70 + Math.floor(Math.random()*30);
+      const meters = 80 + Math.floor(Math.random()*260);
+      const mins = Math.max(1, Math.round(meters/70));
+      d.dataset.meta = meters + ' м · заряд ' + charge + '% · ≈' + mins + ' мин';
+    });
+    if(selectedDot){ selectedDot.classList.remove('sel'); selectedDot = null; }
+    renderTip(null, false);
+    showToast('Карта обновлена · велосипеды снова свободны');
+  });
+  renderTip(null, false);
+
+  /* ---------- Rental calculator ---------- */
+  const rentTariff = document.getElementById('rentTariff');
+  const rentMin = document.getElementById('rentMin');
+  const rentTrips = document.getElementById('rentTrips');
+  const rentDays = document.getElementById('rentDays');
+
+  function fmt(n){ return Math.round(n).toLocaleString('ru-RU'); }
+
+  function calcRent(){
+    const btn = rentTariff.querySelector('button.on');
+    const rate = +btn.dataset.rate;
+    const unlock = +btn.dataset.unlock;
+    const free = +btn.dataset.free;
+    const day = +(btn.dataset.day || 0);
+    const min = +rentMin.value, trips = +rentTrips.value, days = +rentDays.value;
+
+    document.getElementById('rentMinVal').textContent = min + ' мин';
+    document.getElementById('rentTripsVal').textContent = trips;
+    document.getElementById('rentDaysVal').textContent = days;
+
+    let perTrip, perDay, note;
+    if(day){ // day pass
+      const over = Math.max(0, min - free);
+      perTrip = 0; // included
+      perDay = day; // flat per active day
+      note = 'Дневной пропуск: безлимитные поездки до ' + free + ' мин каждая. Считаем ' + day + ' ₽ за активный день.';
+      document.getElementById('rentPerTrip').textContent = 'включено в пропуск';
+    } else {
+      const billMin = Math.max(0, min - free);
+      perTrip = unlock + billMin * rate;
+      perDay = perTrip * trips;
+      note = free ? ('Первые ' + free + ' мин каждой поездки — бесплатно.') : ('Разблокировка ' + unlock + ' ₽ + ' + rate + ' ₽/мин.');
+      document.getElementById('rentPerTrip').textContent = fmt(perTrip) + ' ₽';
+    }
+    const monthly = perDay * days;
+    document.getElementById('rentPerDay').textContent = fmt(perDay) + ' ₽';
+    document.getElementById('rentTotal').innerHTML = fmt(monthly) + ' <span>₽</span>';
+    document.getElementById('rentNote').textContent = note;
+  }
+  rentTariff.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    rentTariff.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); calcRent();
+  }));
+  [rentMin, rentTrips, rentDays].forEach(s => s.addEventListener('input', calcRent));
+  calcRent();
+
+  /* ---------- Buyout calculator ---------- */
+  const buyModel = document.getElementById('buyModel');
+  const buyDown = document.getElementById('buyDown');
+  const buyTerm = document.getElementById('buyTerm');
+
+  function calcBuy(){
+    const price = +buyModel.querySelector('button.on').dataset.price;
+    const downPct = +buyDown.value;
+    const term = +buyTerm.value;
+
+    document.getElementById('buyDownVal').textContent = downPct + '%';
+    document.getElementById('buyTermVal').textContent = term + ' мес';
+
+    const down = price * downPct / 100;
+    const rest = price - down;
+    // small service premium that shrinks with longer down payment
+    const monthly = rest / term;
+
+    document.getElementById('buyPrice').textContent = fmt(price) + ' ₽';
+    document.getElementById('buyDownSum').textContent = fmt(down) + ' ₽';
+    document.getElementById('buyRest').textContent = fmt(rest) + ' ₽';
+    document.getElementById('buyMonthly').innerHTML = fmt(monthly) + ' <span>₽/мес</span>';
+  }
+  buyModel.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    buyModel.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    b.classList.add('on'); calcBuy();
+  }));
+  [buyDown, buyTerm].forEach(s => s.addEventListener('input', calcBuy));
+  calcBuy();
+
+  /* ---------- Toast ---------- */
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(msg){
+    document.getElementById('toastMsg').textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+  }
+
+  /* ---------- Login / profile ---------- */
+  let loggedIn = false;
+  let signupMode = false;
+  let pendingPlan = null;
+  let pendingRide = null;
+  const modal = document.getElementById('loginModal');
+  const loginBtn = document.getElementById('loginBtn');
+  const modalClose = document.getElementById('modalClose');
+  const loginForm = document.getElementById('loginForm');
+
+  function openModal(){ modal.classList.add('open'); setTimeout(() => document.getElementById('inpEmail').focus(), 60); }
+  function closeModal(){ modal.classList.remove('open'); }
+
+  loginBtn.addEventListener('click', () => { if(loggedIn){ showPage('profile'); } else { openModal(); } });
+  modalClose.addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if(e.target === modal) closeModal(); });
+
+  document.getElementById('switchWrap').addEventListener('click', e => {
+    if(!e.target.closest('#switchMode')) return;
+    signupMode = !signupMode;
+    document.getElementById('modalTitle').textContent = signupMode ? 'Регистрация' : 'Вход в профиль';
+    document.getElementById('modalSub').textContent = signupMode ? 'Создайте аккаунт за минуту.' : 'Войдите, чтобы видеть свои поездки, баланс и тариф.';
+    document.getElementById('nameField').style.display = signupMode ? 'block' : 'none';
+    document.getElementById('submitBtn').textContent = signupMode ? 'Создать аккаунт' : 'Войти';
+    document.getElementById('switchWrap').innerHTML = signupMode
+      ? 'Уже есть аккаунт? <a id="switchMode">Войти</a>'
+      : 'Ещё нет аккаунта? <a id="switchMode">Зарегистрироваться</a>';
+  });
+
+  loginForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const email = document.getElementById('inpEmail').value.trim();
+    const name = document.getElementById('inpName').value.trim();
+    loggedIn = true;
+    const displayName = name || 'Иван Дорохов';
+    document.getElementById('profName').textContent = displayName;
+    document.getElementById('profEmail').textContent = email || 'microsoft999777@gmail.com';
+    document.getElementById('profAv').textContent = displayName.charAt(0).toUpperCase();
+    loginBtn.innerHTML = '<svg class="ic"><use href="#i-user"/></svg> <span>' + displayName.split(' ')[0] + '</span>';
+    closeModal();
+    if(pendingRide){ const pr = pendingRide; pendingRide = null; startRideFromMap(pr.bike, pr.rate, pr.unlock, pr.dot); }
+    else if(pendingPlan){ applyPlan(pendingPlan); pendingPlan = null; }
+    else { showPage('profile'); }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    loggedIn = false;
+    loginBtn.innerHTML = '<svg class="ic"><use href="#i-user"/></svg> <span>Войти</span>';
+    showPage('home');
+    showToast('Вы вышли из профиля');
+  });
+
+  /* ---------- Plan selection ---------- */
+  const planBadge = document.querySelector('#page-profile .plan-badge');
+  const planCards = Array.from(document.querySelectorAll('#page-pricing .price-card'));
+  let selectedPlan = null;
+  function markSelectedCard(plan){
+    planCards.forEach(c => {
+      const btn = c.querySelector('.plan-btn');
+      const isSel = btn && btn.dataset.plan === plan;
+      c.classList.toggle('selected', isSel);
+      if(isSel){ c.classList.remove('justpicked'); void c.offsetWidth; c.classList.add('justpicked'); }
+      if(btn){
+        if(isSel){ btn.innerHTML = '<svg class="ic"><use href="#i-check"/></svg> Ваш тариф'; }
+        else { btn.innerHTML = btn.dataset.label; }
+      }
+    });
+  }
+  function applyPlan(plan){
+    const changed = selectedPlan && selectedPlan !== plan;
+    selectedPlan = plan;
+    if(planBadge) planBadge.innerHTML = '<svg class="ic"><use href="#i-check"/></svg> ' + plan;
+    markSelectedCard(plan);
+    const pm = document.getElementById('profPlanName'); if(pm) pm.textContent = plan;
+    const cn = document.getElementById('currentPlanName'); if(cn) cn.textContent = plan;
+    const bar = document.getElementById('currentPlanBar');
+    if(bar){ bar.classList.remove('flash'); void bar.offsetWidth; bar.classList.add('flash'); }
+    // stay on pricing so the change is clearly visible
+    showPage('pricing');
+    showToast(changed ? 'Тариф изменён на «' + plan + '»' : 'Тариф подключён: ' + plan);
+  }
+  document.querySelectorAll('.plan-btn').forEach(btn => {
+    btn.dataset.label = btn.innerHTML;
+    btn.addEventListener('click', () => {
+      const plan = btn.dataset.plan;
+      if(!loggedIn){
+        pendingPlan = plan;
+        openModal();
+        showToast('Войдите, чтобы подключить тариф «' + plan + '»');
+      } else {
+        applyPlan(plan);
+      }
+    });
+  });
+
+  /* ---------- Fleet: rent / buy any model ---------- */
+  function rentBike(model, rate, unlock){
+    if(!loggedIn){
+      pendingRide = { bike:model, rate:rate, unlock:unlock, dot:null };
+      openModal();
+      showToast('Войдите, чтобы арендовать ' + model);
+      return;
+    }
+    startRideFromMap(model, rate, unlock, null);
+  }
+  function buyBike(model, price){
+    const seg = document.getElementById('buyModel');
+    const btns = Array.from(seg.querySelectorAll('button'));
+    const target = btns.find(b => b.dataset.model === model) || btns[0];
+    btns.forEach(x => x.classList.remove('on'));
+    target.classList.add('on');
+    if(typeof calcBuy === 'function') calcBuy();
+    showPage('pricing');
+    setTimeout(() => {
+      const calc = seg.closest('.calc');
+      if(calc) calc.scrollIntoView({ behavior:'smooth', block:'center' });
+    }, 180);
+    showToast('Расчёт выкупа: ' + model);
+  }
+  document.querySelectorAll('.rent-btn').forEach(b => b.addEventListener('click', () =>
+    rentBike(b.dataset.model, +b.dataset.rate, +b.dataset.unlock)));
+  document.querySelectorAll('.buy-btn').forEach(b => b.addEventListener('click', () =>
+    buyBike(b.dataset.model, +b.dataset.price)));
+
+  /* ---------- Theme toggle (light / dark) ---------- */
+  (function(){
+    const btn = document.getElementById('themeToggle');
+    const iconUse = document.getElementById('themeIconUse');
+    let theme = 'dark';
+    try { const saved = localStorage.getItem('watt-theme'); if(saved) theme = saved; } catch(e){}
+    function apply(t){
+      theme = t;
+      document.body.classList.toggle('light', t === 'light');
+      document.body.classList.toggle('dark', t === 'dark');
+      iconUse.setAttribute('href', t === 'light' ? '#i-sun' : '#i-moon');
+      try { localStorage.setItem('watt-theme', t); } catch(e){}
+    }
+    apply(theme);
+    btn.addEventListener('click', () => apply(theme === 'dark' ? 'light' : 'dark'));
+  })();
+
+  /* ---------- Profile: functional dashboard ---------- */
+  (function(){
+    // sub-tabs
+    const tabs = document.querySelectorAll('.prof-tab');
+    const panels = document.querySelectorAll('.prof-panel');
+    function goTab(name){
+      tabs.forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+      panels.forEach(p => p.classList.toggle('active', p.dataset.panel === name));
+    }
+    tabs.forEach(t => t.addEventListener('click', () => goTab(t.dataset.tab)));
+
+    // state: balance / stats / trips
+    let balance = 340, tripCount = 142, totalKm = 918, totalHours = 27;
+    const balEl = document.getElementById('balanceVal');
+    const statCount = document.getElementById('statCount');
+    const statKm = document.getElementById('statKm');
+    const statHours = document.getElementById('statHours');
+    const tripsList = document.getElementById('tripsList');
+    function renderStats(){
+      balEl.textContent = balance.toLocaleString('ru-RU');
+      statCount.textContent = tripCount;
+      statKm.textContent = totalKm.toLocaleString('ru-RU') + ' км';
+      statHours.textContent = Math.round(totalHours) + ' ч';
+    }
+
+    // top-up
+    document.querySelectorAll('.topup .chip').forEach(c => c.addEventListener('click', () => {
+      balance += +c.dataset.add;
+      renderStats();
+      showToast('Баланс пополнен на ' + c.dataset.add + ' ₽');
+    }));
+
+    // active ride
+    const rideIdle = document.getElementById('rideIdle');
+    const rideLive = document.getElementById('rideLive');
+    const rideTimer = document.getElementById('rideTimer');
+    const rideCost = document.getElementById('rideCost');
+    const rideBikeEl = document.getElementById('rideBike');
+    let ridInt = null, secs = 0, curBike = 'Watt City · #A312', curRate = 9, curUnlock = 15;
+    function iconFor(name){ if(name.indexOf('Cargo')>-1) return 'i-box'; if(name.indexOf('Speed')>-1) return 'i-gauge'; return 'i-bike'; }
+    function costNow(){ return curUnlock + Math.round(secs/60*curRate); }
+    function fmtTime(){ return String(Math.floor(secs/60)).padStart(2,'0') + ':' + String(secs%60).padStart(2,'0'); }
+
+    WATT.beginRide = function(name, rate, unlock){
+      if(ridInt){ showToast('Поездка уже идёт'); showPage('profile'); goTab('overview'); return; }
+      curBike = name || 'Watt City · #A312'; curRate = rate || 9; curUnlock = unlock || 15;
+      rideBikeEl.textContent = curBike;
+      rideIdle.style.display = 'none'; rideLive.style.display = 'flex';
+      secs = 0; rideTimer.textContent = '00:00'; rideCost.textContent = curUnlock + ' ₽';
+      showPage('profile'); goTab('overview');
+      showToast('Поездка началась · ' + curBike);
+      ridInt = setInterval(() => {
+        secs++; rideTimer.textContent = fmtTime(); rideCost.textContent = costNow() + ' ₽';
+      }, 1000);
+    };
+    WATT.finishRide = function(){
+      if(!ridInt) return;
+      clearInterval(ridInt); ridInt = null;
+      const mins = Math.max(1, Math.round(secs/60));
+      const cost = costNow();
+      const km = +(mins * 0.28).toFixed(1);
+      rideLive.style.display = 'none'; rideIdle.style.display = 'flex';
+      balance = Math.max(0, balance - cost);
+      tripCount += 1; totalKm += km; totalHours += mins/60;
+      renderStats();
+      const el = document.createElement('div'); el.className = 'trip';
+      el.innerHTML = '<div class="tic"><svg class="ic ic-md"><use href="#' + iconFor(curBike) + '"/></svg></div>' +
+        '<div class="info"><div class="r">' + curBike + '</div><div class="d">Только что · ' + mins + ' мин · ' + km + ' км</div></div>' +
+        '<div class="cost">' + cost + ' ₽</div>';
+      if(tripsList) tripsList.insertBefore(el, tripsList.firstChild);
+      showToast('Поездка сохранена · ' + mins + ' мин · −' + cost + ' ₽');
+    };
+    document.getElementById('startRideBtn').addEventListener('click', () => WATT.beginRide('Watt City · #A312', 9, 15));
+    document.getElementById('endRideBtn').addEventListener('click', () => WATT.finishRide());
+    renderStats();
+
+    // save settings
+    document.getElementById('saveSettings').addEventListener('click', () => {
+      const nm = document.getElementById('setName').value.trim() || 'Иван Дорохов';
+      const em = document.getElementById('setEmail').value.trim();
+      document.getElementById('profName').textContent = nm;
+      if(em) document.getElementById('profEmail').textContent = em;
+      document.getElementById('profAv').textContent = nm.charAt(0).toUpperCase();
+      const lb = document.querySelector('#loginBtn span'); if(lb) lb.textContent = nm.split(' ')[0];
+      showToast('Изменения сохранены');
+    });
+
+    // toggles
+    document.querySelectorAll('[data-toggle]').forEach(t => t.addEventListener('click', e => {
+      e.preventDefault(); t.classList.toggle('on');
+    }));
+
+    // copy referral
+    document.getElementById('copyRef').addEventListener('click', () => {
+      const code = document.getElementById('refCode').textContent;
+      try { navigator.clipboard.writeText(code); } catch(e){}
+      showToast('Промокод скопирован: ' + code);
+    });
+
+    // add card + pay links
+    document.getElementById('addCardBtn').addEventListener('click', () => showToast('Форма добавления карты откроется в приложении'));
+    document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => showToast(b.dataset.toast)));
+  })();
+
+  /* ---------- Pricing: highlight follows the hovered tariff ---------- */
+  (function(){
+    const grid = document.querySelector('#page-pricing .price-grid');
+    if(!grid) return;
+    const cards = Array.from(grid.querySelectorAll('.price-card'));
+    const original = grid.querySelector('.price-card.featured');
+    cards.forEach(card => {
+      card.addEventListener('mouseenter', () => {
+        cards.forEach(c => c.classList.remove('featured'));
+        card.classList.add('featured');
+      });
+    });
+    grid.addEventListener('mouseleave', () => {
+      cards.forEach(c => c.classList.remove('featured'));
+      if(original) original.classList.add('featured');
+    });
+  })();
+
+  /* ---------- Media carousel with photo + video dot navigation ---------- */
+  (function(){
+    const track = document.getElementById('carTrack');
+    if(!track) return;
+    const slides = Array.from(track.children);
+    const dotsWrap = document.getElementById('carDots');
+    const badge = document.getElementById('carBadge');
+    const video = document.getElementById('carVideo');
+    const n = slides.length;
+    let idx = 0, timer, vidTimer;
+
+    const photoCount = slides.filter(s => s.dataset.type === 'photo').length;
+    function photoNum(i){ let c=0; for(let j=0;j<=i;j++){ if(slides[j].dataset.type==='photo') c++; } return c; }
+
+    // build thumbnail dots
+    slides.forEach((s,i) => {
+      const isVid = s.dataset.type === 'video';
+      const d = document.createElement('button');
+      d.className = 'dot-thumb'; d.setAttribute('aria-label', isVid ? 'Видео' : 'Фото ' + photoNum(i));
+      const img = document.createElement('img');
+      img.src = isVid ? video.getAttribute('poster') : s.querySelector('img').getAttribute('src');
+      img.alt = ''; d.appendChild(img);
+      if(isVid){ const p = document.createElement('div'); p.className='play'; p.innerHTML='<svg class="ic"><use href="#i-play"/></svg>'; d.appendChild(p); }
+      d.addEventListener('click', () => go(i, true));
+      dotsWrap.appendChild(d);
+    });
+    const dots = Array.from(dotsWrap.children);
+
+    function playVideo(){ if(video){ const pr = video.play(); if(pr && pr.catch) pr.catch(()=>{}); } }
+
+    function render(){
+      clearTimeout(vidTimer);
+      track.style.transform = 'translateX(' + (-idx*100) + '%)';
+      dots.forEach((d,i) => d.classList.toggle('on', i===idx));
+      const isVid = slides[idx].dataset.type === 'video';
+      badge.innerHTML = isVid
+        ? '<span class="rd"></span> Видео'
+        : '<span class="rd"></span> Фото ' + photoNum(idx) + ' / ' + photoCount;
+      if(isVid){ playVideo(); vidTimer = setTimeout(() => go(idx+1), 8500); }
+      else if(video){ video.pause(); }
+    }
+    function go(i, manual){ idx = (i+n)%n; render(); if(manual) restart(); }
+    function start(){ timer = setInterval(() => { if(slides[idx].dataset.type !== 'video') go(idx+1); }, 4200); }
+    function restart(){ clearInterval(timer); start(); }
+
+    document.getElementById('carNext').addEventListener('click', () => go(idx+1, true));
+    document.getElementById('carPrev').addEventListener('click', () => go(idx-1, true));
+
+    render();
+    start();
+  })();
+
+  /* ---------- Polish + extra functions ---------- */
+  (function(){
+    // scroll reveal
+    const revEls = document.querySelectorAll('.section-head, .stop, .bike-card, .price-card, .calc, .quote-card, .support-card, .coverage-stat, .faq-item, .pcard, .marquee-sec');
+    revEls.forEach(el => el.classList.add('reveal'));
+    if('IntersectionObserver' in window){
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin:'0px 0px -8% 0px', threshold:0.05 });
+      revEls.forEach(el => io.observe(el));
+    } else { revEls.forEach(el => el.classList.add('in')); }
+
+    // back to top
+    const toTop = document.getElementById('toTop');
+    window.addEventListener('scroll', () => { toTop.classList.toggle('show', window.scrollY > 480); }, { passive:true });
+    toTop.addEventListener('click', () => window.scrollTo({ top:0, behavior:'smooth' }));
+
+    // city selector
+    const citySel = document.getElementById('citySel');
+    const cityBtn = document.getElementById('cityBtn');
+    const cityName = document.getElementById('cityName');
+    const cityMenu = document.getElementById('cityMenu');
+    const CITIES = {
+      'Москва': { n:'214', acc:'Москву', zones:'340+', fleet:'2 100', avg:'4 мин',
+        route:'Золотое кольцо центра', dist:'14 км', dur:'≈ 1.5 ч',
+        sights:[['Красная площадь','сердце города'],['Парк «Зарядье»','парящий мост'],['Патриаршие пруды','тихий центр'],['Парк Горького','набережная Москвы-реки'],['Воробьёвы горы','панорама города']] },
+      'Санкт-Петербург': { n:'168', acc:'Санкт-Петербург', zones:'280+', fleet:'1 750', avg:'5 мин',
+        route:'Набережные и мосты', dist:'12 км', dur:'≈ 1.5 ч',
+        sights:[['Дворцовая площадь','Зимний дворец'],['Эрмитаж','главный музей'],['Петропавловская крепость','на Заячьем острове'],['Летний сад','аллеи и статуи'],['Стрелка Васильевского острова','вид на Неву']] },
+      'Казань': { n:'92', acc:'Казань', zones:'160+', fleet:'980', avg:'5 мин',
+        route:'Кремль и озеро Кабан', dist:'10 км', dur:'≈ 1 ч',
+        sights:[['Казанский Кремль','объект ЮНЕСКО'],['Мечеть Кул-Шариф','символ города'],['Улица Баумана','пешеходная'],['Озеро Кабан','набережная'],['Дворец земледельцев','вечерняя подсветка']] },
+      'Сочи': { n:'57', acc:'Сочи', zones:'120+', fleet:'640', avg:'6 мин',
+        route:'Морская набережная', dist:'16 км', dur:'≈ 2 ч',
+        sights:[['Морской порт','морвокзал'],['Сочинский дендрарий','парк на склоне'],['Парк «Ривьера»','аттракционы у моря'],['Олимпийский парк','трасса Формулы-1'],['Курорт Роза Хутор','горы рядом']] }
+    };
+    const SERVICE = {
+      'Москва': [
+        { n:'ВАТТ Центр', a:'ул. Электродная, 5', h:'09:00–21:00', p:'8 800 775-03-64', x:52, y:46 },
+        { n:'ВАТТ Север', a:'Дмитровское ш., 71', h:'10:00–20:00', p:'8 495 120-40-10', x:30, y:22 },
+        { n:'ВАТТ Юг', a:'Варшавское ш., 42', h:'10:00–20:00', p:'8 495 120-40-20', x:64, y:76 }
+      ],
+      'Санкт-Петербург': [
+        { n:'ВАТТ Нева', a:'Невский пр., 88', h:'10:00–21:00', p:'8 812 240-15-05', x:46, y:52 },
+        { n:'ВАТТ Приморский', a:'Богатырский пр., 12', h:'10:00–20:00', p:'8 812 240-15-06', x:26, y:28 }
+      ],
+      'Казань': [
+        { n:'ВАТТ Кремль', a:'ул. Баумана, 44', h:'10:00–20:00', p:'8 843 210-33-01', x:48, y:44 },
+        { n:'ВАТТ Азино', a:'пр. Победы, 100', h:'10:00–20:00', p:'8 843 210-33-02', x:70, y:72 }
+      ],
+      'Сочи': [
+        { n:'ВАТТ Море', a:'ул. Навагинская, 9', h:'10:00–21:00', p:'8 862 555-77-01', x:38, y:62 },
+        { n:'ВАТТ Роза', a:'Эстосадок, Олимпийская, 35', h:'10:00–20:00', p:'8 862 555-77-02', x:74, y:30 }
+      ]
+    };
+    function renderService(city){
+      const list = SERVICE[city] || [];
+      setTxt('svcCity', city);
+      const pins = document.getElementById('svcPins');
+      const box = document.getElementById('svcList');
+      if(!pins || !box) return;
+      pins.innerHTML = list.map((s,i) =>
+        '<button class="svc-pin" data-i="' + i + '" style="left:' + s.x + '%;top:' + s.y + '%" aria-label="' + s.n + '">' +
+        '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s7-6.4 7-11a7 7 0 1 0-14 0c0 4.6 7 11 7 11Z"/></svg>' +
+        '<span class="pdot"></span><span class="plabel">' + s.n + '</span></button>').join('');
+      box.innerHTML = list.map((s,i) =>
+        '<div class="svc-item" data-i="' + i + '"><div class="sname"><span class="idx">' + (i+1) + '</span> ' + s.n + '</div>' +
+        '<div class="saddr">' + s.a + '</div>' +
+        '<div class="smeta"><span><b>Часы:</b> ' + s.h + '</span><span><b>Тел:</b> ' + s.p + '</span></div></div>').join('');
+      const pinEls = Array.from(pins.children);
+      const itemEls = Array.from(box.children);
+      function hl(i, on){ if(pinEls[i]) pinEls[i].classList.toggle('active', on); if(itemEls[i]) itemEls[i].classList.toggle('active', on); }
+      pinEls.forEach((p,i) => {
+        p.addEventListener('mouseenter', () => hl(i, true));
+        p.addEventListener('mouseleave', () => hl(i, false));
+        p.addEventListener('click', () => itemEls[i].scrollIntoView({ behavior:'smooth', block:'nearest' }));
+      });
+      itemEls.forEach((it,i) => {
+        it.addEventListener('mouseenter', () => hl(i, true));
+        it.addEventListener('mouseleave', () => hl(i, false));
+        it.addEventListener('click', () => showToast('Сервисный центр: ' + list[i].n));
+      });
+    }
+    function setTxt(id, val){ const el = document.getElementById(id); if(el) el.textContent = val; }
+    function setCity(city, announce){
+      const d = CITIES[city]; if(!d) return;
+      cityName.textContent = city;
+      cityMenu.querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.city === city));
+      setTxt('heroBikeCount', d.n); setTxt('heroCity', city);
+      setTxt('covCity', city); setTxt('covCity2', d.acc);
+      setTxt('covZones', d.zones); setTxt('covFleet', d.fleet); setTxt('covAvg', d.avg);
+      setTxt('routeName', d.route); setTxt('routeDist', d.dist); setTxt('routeDur', d.dur); setTxt('routeStops', d.sights.length);
+      const sc = document.getElementById('routeSights');
+      if(sc) sc.innerHTML = d.sights.map((s,i) =>
+        '<div class="sight"><div class="num">' + (i+1) + '</div><div><div class="snm">' + s[0] + '</div><div class="sd">' + s[1] + '</div></div></div>').join('');
+      renderService(city);
+      if(announce) showToast('Город изменён: ' + city);
+    }
+    cityBtn.addEventListener('click', e => { e.stopPropagation(); citySel.classList.toggle('open'); });
+    cityMenu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      setCity(b.dataset.city, true);
+      citySel.classList.remove('open');
+    }));
+    document.addEventListener('click', e => { if(!citySel.contains(e.target)) citySel.classList.remove('open'); });
+    const routeGo = document.getElementById('routeGo');
+    if(routeGo) routeGo.addEventListener('click', () => showToast('Маршрут построен — откройте приложение, чтобы стартовать'));
+    setCity('Москва', false);
+
+    // esc closes overlays
+    document.addEventListener('keydown', e => {
+      if(e.key === 'Escape'){ closeModal(); citySel.classList.remove('open'); }
+    });
+
+    // faq search
+    const faqSearch = document.getElementById('faqSearch');
+    if(faqSearch){
+      const items = Array.from(document.querySelectorAll('#faqList .faq-item'));
+      const none = document.getElementById('faqNone');
+      faqSearch.addEventListener('input', () => {
+        const q = faqSearch.value.trim().toLowerCase();
+        let shown = 0;
+        items.forEach(it => {
+          const match = !q || it.textContent.toLowerCase().indexOf(q) > -1;
+          it.classList.toggle('hide', !match);
+          if(match) shown++;
+        });
+        none.classList.toggle('show', shown === 0);
+      });
+    }
+
+    // contact form
+    const cf = document.getElementById('contactForm');
+    if(cf) cf.addEventListener('submit', e => {
+      e.preventDefault();
+      const nm = document.getElementById('cfName').value.trim();
+      cf.reset();
+      showToast('Сообщение отправлено' + (nm ? ', ' + nm : '') + ' — ответим на почту');
+    });
+
+    // newsletter
+    const nf = document.getElementById('newsForm');
+    if(nf) nf.addEventListener('submit', e => {
+      e.preventDefault();
+      document.getElementById('newsEmail').value = '';
+      showToast('Вы подписались на новости ВАТТ');
+    });
+  })();
+</script>
+</body>
+</html>
